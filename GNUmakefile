@@ -14,6 +14,8 @@
 
 SHELL = bash
 
+PANDOC ?= pandoc
+
 POC      ?= poc
 # Size model: polibfyaml requires -OC, and models can't be mixed, so
 # every module here -- ArgParser's, Ropes' and polibfyaml's included --
@@ -209,11 +211,11 @@ $(BUILD)/%.md: test/data/%.yaml $(PROGRAM) | $(BUILD)
 $(BUILD)/%.html.gen.rst: test/data/%.yaml $(PROGRAM) | $(BUILD)
 	./$(PROGRAM) -H $< >$@
 $(BUILD)/%.html: $(BUILD)/%.html.gen.rst
-	pandoc -r rst -w html --standalone -o $@ $<
+	$(PANDOC) -r rst -w html --standalone -o $@ $<
 $(BUILD)/%.groff.gen.rst: test/data/%.yaml $(PROGRAM) | $(BUILD)
 	./$(PROGRAM) -G $< >$@
 $(BUILD)/%.groff.pdf: $(BUILD)/%.groff.gen.rst
-	pandoc -r rst -w ms --template=tkb -o $@ $<
+	$(PANDOC) -r rst -w ms --template=tkb -o $@ $<
 $(BUILD)/%.hmm: test/data/%.yaml $(PROGRAM) | $(BUILD)
 	./$(PROGRAM) -m $< >$@
 $(BUILD)/%.compact.hmm: test/data/%.yaml $(PROGRAM) | $(BUILD)
@@ -241,9 +243,9 @@ $(BUILD)/%.onecol.pdf: $(BUILD)/%.onecol.tr ova_sheet.sh $(SHEET_FONTS)/devpdf/d
 
 #MS_COLUMNS = -V twocolumns
 $(BUILD)/%.rst.ms.pdf: $(BUILD)/%.gen.rst
-	pandoc -r rst -w ms --template=tkb $(MS_COLUMNS) -o $@ $<
+	$(PANDOC) -r rst -w ms --template=tkb $(MS_COLUMNS) -o $@ $<
 $(BUILD)/%.md.ms.pdf: $(BUILD)/%.md
-	pandoc -r markdown -w ms --template=tkb $(MS_COLUMNS) -o $@ $<
+	$(PANDOC) -r markdown -w ms --template=tkb $(MS_COLUMNS) -o $@ $<
 
 .PRECIOUS: $(BUILD)/%.gen.rst $(BUILD)/%.rst.ms.pdf $(BUILD)/%.gmi $(BUILD)/%.emp.gmi $(BUILD)/%.md \
   $(BUILD)/%.md.ms.pdf $(BUILD)/%.html.gen.rst $(BUILD)/%.html $(BUILD)/%.hmm $(BUILD)/%.compact.hmm \
