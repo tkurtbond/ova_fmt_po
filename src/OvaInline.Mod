@@ -42,9 +42,7 @@ END Str;
 
 (* Appends r to p, after a blank unless p is empty. *)
 PROCEDURE Add(VAR p: Rope; r: Rope);
-BEGIN
-  IF p # NIL THEN p := Ropes.AppendChar(p, " ") END;
-  p := Ropes.Cat(p, r)
+BEGIN p := Ropes.CatSep(p, " ", r)
 END Add;
 
 (* r ended with a period, unless it ends a sentence already: with ".",
@@ -146,24 +144,10 @@ BEGIN
     abilities.n > 0, weaknesses.n > 0), "."))
 END Traits;
 
-(* The perks or flaws of l, each as OvaCommon writes it, joined with
-   ", ". *)
-PROCEDURE PerksFlaws(l: OvaEntities.List): Rope;
-  VAR r: Rope; i: INTEGER;
-BEGIN
-  r := NIL;
-  FOR i := 0 TO l.n - 1 DO
-    IF i > 0 THEN OvaText.Add(r, ", ") END;
-    r := Ropes.Cat(r, OvaCommon.FormatPerkFlaw(l.items[i]))
-  END;
-  RETURN r
-END PerksFlaws;
-
-(* Appends text to parts, after "; " if parts isn't empty. *)
+(* Appends text to parts, after "; " if parts isn't empty, even if
+   text is. *)
 PROCEDURE AddPart(VAR parts: Rope; text: Rope);
-BEGIN
-  IF parts # NIL THEN OvaText.Add(parts, "; ") END;
-  parts := Ropes.Cat(parts, text)
+BEGIN parts := Ropes.CatSep(parts, "; ", text)
 END AddPart;
 
 (* "Name (Affinity: a; perks; flaws): Roll N, DX d, End c.", then its
@@ -173,10 +157,10 @@ PROCEDURE Attack(a: OvaEntities.Attack): Rope;
 BEGIN
   parts := NIL;
   IF a.hasAffinity THEN AddPart(parts, Ropes.Cat(Str("Affinity: "), a.affinity)) END;
-  IF a.perks.n > 0 THEN AddPart(parts, PerksFlaws(a.perks)) END;
-  IF a.flaws.n > 0 THEN AddPart(parts, PerksFlaws(a.flaws)) END;
+  IF a.perks.n > 0 THEN AddPart(parts, OvaCommon.JoinPerksFlaws(a.perks)) END;
+  IF a.flaws.n > 0 THEN AddPart(parts, OvaCommon.JoinPerksFlaws(a.flaws)) END;
   r := a.name;
-  IF parts # NIL THEN OvaText.Add(r, " ("); r := Ropes.AppendChar(Ropes.Cat(r, parts), ")") END;
+  IF parts # NIL THEN r := Ropes.Cat(r, Ropes.Enclose(parts, " (", ")")) END;
   OvaText.Add(r, ": Roll ");
   r := Ropes.Cat(r, OvaCommon.Marked(OvaCommon.NumberImg(a.roll), OvaEntities.OvRoll, a.overrides, FALSE));
   OvaText.Add(r, ", DX ");
@@ -220,7 +204,7 @@ END NpcTypePlural;
 
 (* "(three)", the parenthesis that says how many. *)
 PROCEDURE Parenthesized(r: Rope): Rope;
-BEGIN RETURN Ropes.AppendChar(Ropes.Cat(Str("("), r), ")")
+BEGIN RETURN Ropes.Enclose(r, "(", ")")
 END Parenthesized;
 
 (* c's attacks, then "Defense D. Health H, Endurance E. TV T.", then its

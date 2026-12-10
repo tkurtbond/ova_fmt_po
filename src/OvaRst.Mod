@@ -71,11 +71,9 @@ END Mark;
 (* r without the parentheses around it, if it has them: a clause from
    OvaCommon, built for a sentence, in a table cell. *)
 PROCEDURE StripParens(r: Rope): Rope;
-  VAR len: LONGINT;
 BEGIN
-  len := Ropes.Length(r);
-  IF (len >= 2) & (Ropes.Fetch(r, 0) = "(") & (Ropes.Fetch(r, len - 1) = ")") THEN
-    RETURN Ropes.Substring(r, 1, len - 2)
+  IF Ropes.HasPrefix(r, "(") & Ropes.HasSuffix(r, ")") THEN
+    RETURN Ropes.Substring(r, 1, Ropes.Length(r) - 2)
   END;
   RETURN r
 END StripParens;
@@ -103,7 +101,7 @@ END Caption;
    it; NIL without one. *)
 PROCEDURE NoteText(s: OvaEntities.SubItem): Rope;
 BEGIN
-  IF s.hasNote THEN RETURN Ropes.AppendChar(Ropes.Cat(Str(" ("), s.note), ")") END;
+  IF s.hasNote THEN RETURN Ropes.Enclose(s.note, " (", ")") END;
   RETURN NIL
 END NoteText;
 
@@ -291,7 +289,7 @@ BEGIN
   PrintAbilitiesTable(e.abilities);
   PrintWeaknessesTable(e.weaknesses);
   IF e.hasNpcType THEN
-    PrintCombatTable(e.combat, Ropes.AppendChar(Ropes.Cat(Str("Combat ("), OvaCommon.NpcTypeText(e)), ")"), NIL)
+    PrintCombatTable(e.combat, Ropes.Enclose(OvaCommon.NpcTypeText(e), "Combat (", ")"), NIL)
   ELSE PrintCombatTable(e.combat, Str("Combat"), NIL)
   END;
   OvaOut.Ln
@@ -302,20 +300,10 @@ END PrintHtmlTables;
 (* r with every backslash as troff's "\e", and "\&" in front if it
    starts with "." or "'", which would make a line of it a request. *)
 PROCEDURE GroffEscape(r: Rope): Rope;
-  VAR out: Rope; from, i: LONGINT; c: CHAR;
+  VAR out: Rope;
 BEGIN
-  out := NIL; from := 0;
-  LOOP
-    i := Ropes.IndexChar(r, "\", from);
-    IF i < 0 THEN EXIT END;
-    out := Ropes.Cat(out, Ropes.Substring(r, from, i - from)); OvaText.Add(out, "\e");
-    from := i + 1
-  END;
-  IF from = 0 THEN out := r ELSE out := Ropes.Cat(out, Ropes.Substring(r, from, Ropes.Length(r) - from)) END;
-  IF out # NIL THEN
-    c := Ropes.Fetch(out, 0);
-    IF (c = ".") OR (c = "'") THEN out := Ropes.Cat(Str("\&"), out) END
-  END;
+  out := Ropes.ReplaceAll(r, "\", Str("\e"));
+  IF Ropes.HasPrefix(out, ".") OR Ropes.HasPrefix(out, "'") THEN out := Ropes.Cat(Str("\&"), out) END;
   RETURN out
 END GroffEscape;
 
@@ -329,7 +317,7 @@ BEGIN
   r := Ropes.Cat(r, OvaCommon.HalfTVText(s));
   r := Ropes.Cat(r, OvaCommon.FormatModifiersBracket(s, TRUE));
   IF s.hasNote THEN
-    OvaText.Add(r, " ("); r := Ropes.AppendChar(Ropes.Cat(r, s.note), ")")
+    r := Ropes.Cat(r, Ropes.Enclose(s.note, " (", ")"))
   END;
   IF (s IS OvaEntities.Ability) & (s(OvaEntities.Ability).subEntity # NIL) THEN
     OvaText.Add(r, " — see below")
@@ -550,7 +538,7 @@ END CenterCell;
 
 (* "\fBr\fP": r in bold. *)
 PROCEDURE Fb(r: Rope): Rope;
-BEGIN RETURN Ropes.Cat(Ropes.Cat(Str("\fB"), r), Str("\fP"))
+BEGIN RETURN Ropes.Enclose(r, "\fB", "\fP")
 END Fb;
 
 (* The "Attacks & Combat Stats (LABEL)" box. *)
@@ -577,7 +565,7 @@ BEGIN
     clause := StripParens(OvaCommon.FormatAttackClause(a));
     IF clause # NIL THEN
       Raw(NIL, ".TR");
-      PutCell("colspan=4", Ropes.AppendChar(Ropes.Cat(Str("["), GroffEscape(clause)), "]"))
+      PutCell("colspan=4", Ropes.Enclose(GroffEscape(clause), "[", "]"))
     END;
     IF a.hasDescription THEN
       Raw(NIL, ".TR");

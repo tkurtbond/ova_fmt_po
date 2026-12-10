@@ -101,6 +101,8 @@ VAR
   (* What TrimTrailing and TrimLeading strip. *)
   spaceLF: Ropes.CharSet;
 
+  emDash: Rope;   (* what Dashes writes for "--": UTF-8 E2 80 94 *)
+
   firstEntity: BOOLEAN;
 
 (* ---- Measuring ---- *)
@@ -210,16 +212,12 @@ END FirstWordEnd;
 
 (* r without trailing blanks and LFs. *)
 PROCEDURE TrimTrailing(r: Rope): Rope;
-BEGIN RETURN Ropes.Substring(r, 0, Ropes.RIndexSet(r, spaceLF, FALSE, Ropes.Length(r) - 1) + 1)
+BEGIN RETURN Ropes.TrimRightSet(r, spaceLF)
 END TrimTrailing;
 
 (* r without leading blanks and LFs. *)
 PROCEDURE TrimLeading(r: Rope): Rope;
-  VAR first: LONGINT;
-BEGIN
-  first := Ropes.IndexSet(r, spaceLF, FALSE, 0);
-  IF first < 0 THEN RETURN NIL END;
-  RETURN Ropes.Substring(r, first, Ropes.Length(r) - first)
+BEGIN RETURN Ropes.TrimLeftSet(r, spaceLF)
 END TrimLeading;
 
 (* text split into what fits a field and the rest, the field taking at
@@ -240,18 +238,7 @@ END Fit;
    the measuring above counts "--" as the dash, and a field is cut only
    at a blank, so never inside one. *)
 PROCEDURE Dashes(r: Rope): Rope;
-  VAR s, t: String; i, k, n: INTEGER;
-BEGIN
-  s := OvaText.Chars(r); n := SHORT(LEN(s^)) - 1;
-  NEW(t, 2 * n + 1); i := 0; k := 0;
-  WHILE i < n DO
-    IF IsDash(s^, i, n) THEN
-      t[k] := 0E2X; t[k + 1] := 80X; t[k + 2] := 94X; INC(k, 3)
-    ELSE t[k] := s[i]; INC(k)
-    END;
-    i := i + Step(s^, i, n)
-  END;
-  RETURN Ropes.FromSubchars(t^, 0, k)
+BEGIN RETURN Ropes.ReplaceAll(r, "--", emDash)
 END Dashes;
 
 (* r as a JSON string's contents.  Exported for TestForm. *)
@@ -398,7 +385,7 @@ BEGIN
     Set(f, Ropes.Cat(Str("end"), suffix), a.endurance);
     IF a.hasDescription OR clipped OR ~FitsLine(a.name, AttackSize, TRUE, AttackWidth) THEN
       entry := a.name;
-      IF clipped THEN OvaText.Add(entry, " ("); entry := Ropes.AppendChar(Ropes.Cat(entry, a.clause), ")") END;
+      IF clipped THEN entry := Ropes.Cat(entry, Ropes.Enclose(a.clause, " (", ")")) END;
       IF a.hasDescription THEN OvaText.Add(entry, ": "); entry := Ropes.Cat(entry, OvaCommon.Reflow(a.description)) END;
       AddLine(parts.attacks, entry)
     END
@@ -646,5 +633,6 @@ BEGIN
   Prose(Personality, "Personality", 1682, 1414);
   Prose(OtherNotes, "Other Notes", 3480, 357);
   Ropes.MakeCharSet(" ", spaceLF); spaceLF.has[0AH] := TRUE;
+  emDash := Ropes.AppendChar(Ropes.AppendChar(Ropes.FromChar(0E2X), 80X), 94X);
   firstEntity := TRUE
 END OvaForm.

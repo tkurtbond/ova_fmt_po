@@ -181,7 +181,7 @@ BEGIN
   ELSE
     Node(d1, OvaCommon.Title(e));
     IF e.hasTagline THEN
-      r := Ropes.AppendChar(Ropes.Cat(Str('"'), AllOneLine(e.tagline)), '"');
+      r := Ropes.Enclose(AllOneLine(e.tagline), '"', '"');
       Node(d2, OvaCommon.Italic(r))
     END;
     IF e.hasSummary THEN Node(d2, OvaCommon.Italic(AllOneLine(e.summary))) END;

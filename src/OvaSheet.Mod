@@ -246,12 +246,12 @@ END AddStr;
    with the dash's own width; what is cut is cut from s, not r.  groff
    reads it through preconv (ova_sheet.sh's -k). *)
 PROCEDURE AddRope(s: Styled; r: Rope; l: Look; upper: BOOLEAN);
-  VAR i, n: INTEGER; c: CHAR;
+  VAR t: OvaText.String; i, n: INTEGER; c: CHAR;
 BEGIN
-  n := SHORT(Ropes.Length(r)); i := 0;
+  t := OvaText.Chars(r); n := SHORT(LEN(t^)) - 1; i := 0;
   WHILE i < n DO
-    c := Ropes.Fetch(r, i);
-    IF (c = "-") & (i + 1 < n) & (Ropes.Fetch(r, i + 1) = "-") THEN
+    c := t[i];
+    IF (c = "-") & (i + 1 < n) & (t[i + 1] = "-") THEN
       AddChar(s, 0E2X, l); AddChar(s, 80X, l); AddChar(s, 94X, l); INC(i, 2)
     ELSE
       IF upper & (c >= "a") & (c <= "z") THEN c := CHR(ORD(c) - 32) END;
@@ -573,7 +573,7 @@ BEGIN
     IF a.hasDescription OR clipped OR ~nameFits THEN
       entry := a.name;
       IF clipped THEN
-        OvaText.Add(entry, " ("); entry := Ropes.Cat(entry, a.clause); entry := Ropes.AppendChar(entry, ")")
+        entry := Ropes.Cat(entry, Ropes.Enclose(a.clause, " (", ")"))
       END;
       IF a.hasDescription THEN
         OvaText.Add(entry, ": "); entry := Ropes.Cat(entry, OvaCommon.Reflow(a.description))
@@ -669,22 +669,22 @@ BEGIN
   AddSection(ss, Label(owner, ": Combat Notes (continued)"), parts.combatNotes)
 END AddOwnerSections;
 
-(* r's bytes from .. to - 1 as one filled troff line: "\&" first, so
-   that it can't be read as a request. *)
 (* r's bytes from .. to - 1 as troff text, each "--" an em dash. *)
 PROCEDURE PutRun(r: Rope; from, to: INTEGER);
-  VAR i: INTEGER;
+  VAR t: OvaText.String; i, n: INTEGER;
 BEGIN
-  i := from;
-  WHILE i < to DO
-    IF (Ropes.Fetch(r, i) = "-") & (i + 1 < to) & (Ropes.Fetch(r, i + 1) = "-") THEN
+  t := OvaText.Chars(Ropes.Substring(r, from, to - from)); n := to - from; i := 0;
+  WHILE i < n DO
+    IF (t[i] = "-") & (i + 1 < n) & (t[i + 1] = "-") THEN
       OvaOut.Char(0E2X); OvaOut.Char(80X); OvaOut.Char(94X); INC(i, 2)   (* as AddRope's *)
     ELSE
-      Escape(Ropes.Fetch(r, i)); INC(i)
+      Escape(t[i]); INC(i)
     END
   END
 END PutRun;
 
+(* r's bytes from .. to - 1 as one filled troff line: "\&" first, so
+   that it can't be read as a request. *)
 PROCEDURE PutText(r: Rope; from, to: INTEGER);
 BEGIN
   OvaOut.String("\&"); PutRun(r, from, to); OvaOut.Ln
@@ -740,8 +740,8 @@ BEGIN
     c := ss.contents.items[i]; n := SHORT(Ropes.Length(c));
     from := 0;
     WHILE from < n DO
-      to := from;
-      WHILE (to < n) & (Ropes.Fetch(c, to) # LF) DO INC(to) END;
+      to := SHORT(Ropes.IndexChar(c, LF, from));
+      IF to < 0 THEN to := n END;
       IF to > from THEN Line(".PP"); PutText(c, from, to) END;
       from := to + 1
     END
@@ -834,7 +834,7 @@ BEGIN
   IF OvaConfig.hasPortrait THEN path := OvaConfig.portrait
   ELSIF e.hasPortrait & (Ropes.Length(e.portrait) > 0) THEN
     path := e.portrait;
-    IF Ropes.Fetch(path, 0) # "/" THEN path := Ropes.Cat(OvaConfig.sourceDir, path) END
+    IF ~Ropes.HasPrefix(path, "/") THEN path := Ropes.Cat(OvaConfig.sourceDir, path) END
   END;
   IF (Ropes.Length(path) = 0) OR (Ropes.IndexChar(path, LF, 0) >= 0) THEN RETURN END;
   INC(portraits);

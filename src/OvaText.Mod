@@ -2,12 +2,14 @@ MODULE OvaText; (* What this program needs of text that Ropes doesn't have *)
 
 (* Every string in this program is a Ropes.Rope, and callers use Ropes
    directly for whatever it provides.  This module adds only what it
-   lacks, in the forms the Ada version's output depends on: decimal
-   integers, its trimming and its Latin-1 case mapping (Ropes' own
-   differ: see Trim, Lower and Upper), a growable list of ropes with
-   Join, and a flat copy for the few procedures that take an ARRAY OF
-   CHAR.  The same shape as pobesm2_fmt2's Besm2Text, trimmed to what
-   ova_fmt uses.
+   lacks, or names it as the Ada version does, in the forms the Ada
+   version's output depends on: decimal integers, its trimming and its
+   Latin-1 case mapping (Ropes' own differ: see Trim, Lower and Upper),
+   a growable list of ropes with Join, and a flat copy for the few
+   procedures that take an ARRAY OF CHAR.  Most of these are now thin
+   wrappers of Ropes' own, which Ropes took over from here and from the
+   other programs that use it (Ropes' PLAN.md, Phase E1).  The same
+   shape as pobesm2_fmt2's Besm2Text, trimmed to what ova_fmt uses.
 
    The empty rope is NIL, so "" and "absent" can't be told apart by the
    rope alone: optional fields carry their own has-flags (OvaEntities).
@@ -19,9 +21,9 @@ TYPE
   Rope* = Ropes.Rope;
 
   (* A flat, 0X-terminated copy of a rope: see Chars. *)
-  String* = POINTER TO ARRAY OF CHAR;
+  String* = Ropes.Chars;
 
-  Items* = POINTER TO ARRAY OF Rope;
+  Items* = Ropes.Pieces;
 
   (* A growable list of ropes: items[0 .. n-1], any of which may be NIL
      (the empty rope).  Clear a List before its first use. *)
@@ -39,30 +41,18 @@ VAR
 (* Appends the text of s, up to its first 0X, to r.  r must have been
    set before (to NIL, for a rope being built up). *)
 PROCEDURE Add*(VAR r: Rope; s: ARRAY OF CHAR);
-BEGIN r := Ropes.Cat(r, Ropes.FromString(s))
+BEGIN r := Ropes.AppendString(r, s)
 END Add;
 
 (* i in decimal, with a leading "-" if negative and no blanks: the Ada
    version's Trim (Integer'Image (i), Left). *)
 PROCEDURE Int*(i: INTEGER): Rope;
-  VAR digits: ARRAY 12 OF CHAR; n: INTEGER; u: LONGINT;
-BEGIN
-  (* INTEGER is 32 bits and LONGINT 64 under -OC, so -u can't overflow
-     even for MIN(INTEGER).  The digits are written from the end of the
-     array: 11 at most, with the sign. *)
-  u := i;
-  IF u < 0 THEN u := -u END;
-  n := LEN(digits);
-  REPEAT
-    DEC(n); digits[n] := CHR(ORD("0") + SHORT(u MOD 10)); u := u DIV 10
-  UNTIL u = 0;
-  IF i < 0 THEN DEC(n); digits[n] := "-" END;
-  RETURN Ropes.FromSubstring(digits, n, LEN(digits) - n)
+BEGIN RETURN Ropes.FromInt(i)
 END Int;
 
 (* Appends i, as Int writes it, to r. *)
 PROCEDURE AddInt*(VAR r: Rope; i: INTEGER);
-BEGIN r := Ropes.Cat(r, Int(i))
+BEGIN r := Ropes.Cat(r, Ropes.FromInt(i))
 END AddInt;
 
 (* ---- Trimming ---- *)
@@ -70,15 +60,10 @@ END AddInt;
 (* r without leading and trailing blanks, tabs, line feeds and carriage
    returns: the Ada Trim_Whitespace.  Not just blanks, because a YAML
    literal block scalar ("background: |") ends with a newline.  Not
-   Ropes.Trim, which strips form feeds too. *)
+   Ropes.Trim, which strips form feeds too, but Ropes.TrimSet with
+   those four.  r itself if there is nothing to strip. *)
 PROCEDURE Trim*(r: Rope): Rope;
-  VAR first, last: LONGINT;
-BEGIN
-  first := Ropes.IndexSet(r, blanks, FALSE, 0);
-  IF first < 0 THEN RETURN NIL END;
-  last := Ropes.RIndexSet(r, blanks, FALSE, Ropes.Length(r) - 1);
-  IF (first = 0) & (last = Ropes.Length(r) - 1) THEN RETURN r END;
-  RETURN Ropes.Substring(r, first, last - first + 1)
+BEGIN RETURN Ropes.TrimSet(r, blanks)
 END Trim;
 
 (* ---- Case ---- *)
@@ -144,14 +129,7 @@ END Append;
 (* The items joined with sep between them; NIL (empty) for an empty
    list. *)
 PROCEDURE Join*(l: List; sep: ARRAY OF CHAR): Rope;
-  VAR r, s: Rope; i: INTEGER;
-BEGIN
-  r := NIL; s := Ropes.FromString(sep);
-  FOR i := 0 TO l.n - 1 DO
-    IF i > 0 THEN r := Ropes.Cat(r, s) END;
-    r := Ropes.Cat(r, l.items[i])
-  END;
-  RETURN r
+BEGIN RETURN Ropes.Join(l.items, 0, l.n, sep)
 END Join;
 
 (* ---- Flat copies ---- *)
@@ -159,13 +137,9 @@ END Join;
 (* The text of r as a 0X-terminated array of exactly Length(r) + 1
    characters, for the procedures that take an ARRAY OF CHAR: Err.String,
    Platform's and polibfyaml's file names.  Never NIL.  Output goes
-   through OvaOut.Rope instead, which doesn't copy. *)
+   through OvaOut.Rope instead, which doesn't copy.  Ropes.ToChars. *)
 PROCEDURE Chars*(r: Rope): String;
-  VAR s: String;
-BEGIN
-  NEW(s, Ropes.Length(r) + 1);
-  Ropes.ToString(r, s^);
-  RETURN s
+BEGIN RETURN Ropes.ToChars(r)
 END Chars;
 
 BEGIN

@@ -1349,6 +1349,52 @@ The Ada version comes first, as this repo's rule says (the user,
    valgrind` takes `-S -R -C` too, and `-S -C` refused, 1144 runs,
    clean.]
 
+## Ropes' Phase E1 helpers [done]
+
+Ropes took over helpers that this program and its siblings had written
+for themselves (Ropes' `PLAN.md`, Phase E1), and they are used here
+now (2026-12-10). Output is unchanged: `make test` passed all 1604
+checks before and after.
+
+- The six modules shared with ova_cg_po:
+  - `OvaText`: `String` and `Items` are now `Ropes.Chars` and
+    `Ropes.Pieces`. `Add`, `Int`, `AddInt`, `Trim`, `Join` and `Chars`
+    are now thin wrappers of `AppendString`, `FromInt`, `TrimSet`,
+    `Join` and `ToChars`.
+  - `OvaCommon`: `Bold`, `Italic`, `NameDetail`, `AddParens` and the
+    bracketed builders use `Enclose`. `EndWithPeriod` uses
+    `HasSuffix`, and `AddPart` uses `CatSep`. `AllOneLine` uses
+    `Translate`, so `ToSpace` is gone.
+    - `Join` hands its formatted items to `Ropes.Join`.
+    - New: `JoinPerksFlaws`, which `OvaInline` uses in place of its
+      own `PerksFlaws`.
+  - `OvaInline`: `Add` and `AddPart` use `CatSep`, and `Parenthesized`
+    uses `Enclose`.
+  - `OvaEntities`: `Slashes` uses `Count`. `ErrorText` uses
+    `HasPrefix`, `MatchAt` and `HasSuffix`.
+- This program's own modules:
+  - `OvaFmt`: `ReportYaml` uses `HasPrefixRope`, which Ropes gained
+    for it, since its prefix is already a rope, and strips a message's
+    trailing line feeds with `TrimRightSet`. `SetSourceDir` uses
+    `RIndexChar`.
+  - `OvaForm`: `TrimTrailing` and `TrimLeading` use `TrimRightSet` and
+    `TrimLeftSet`. `Dashes` uses `ReplaceAll` of `"--"`, which also
+    works left to right without overlaps.
+  - `OvaRst`: `GroffEscape` uses `ReplaceAll` and `HasPrefix`, and
+    `StripParens` uses `HasPrefix` and `HasSuffix`.
+  - `OvaSheet`: `AddRope` and `PutRun` loop over `Chars` instead of
+    calling `Fetch` for each character. The LF scan uses `IndexChar`,
+    and the portrait path's check uses `HasPrefix`.
+  - `OvaHmm` and the remaining `" (...)"` builders use `Enclose`.
+- Kept, and why:
+  - `FoldCI`, `ToUpper`, `Lower` and `Upper` fold Latin-1, but Ropes
+    folds ASCII only.
+  - `SortByName` sorts `Elements` on two keys, which `Ropes.Sort`
+    can't do.
+  - `OvaForm.Escape` (JSON) and `OvaRst.HtmlEscape`, which already
+    walk the rope once.
+  - `OvaForm`'s `IsDash` and `Step` are still used for measuring.
+
 ## Open questions
 
 - ~~**alibfyaml's location in the Ada errors** (found 2026-11-12).~~

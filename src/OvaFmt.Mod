@@ -19,6 +19,7 @@ TYPE
 
 VAR
   hadErrors: BOOLEAN;   (* an input error was reported: exit 1 *)
+  lf: Ropes.CharSet;    (* just LF: what ReportYaml strips from a message's end *)
 
 (* strerror, for an -o/--output file that can't be created: C's
    char *strerror(int), its int being SYSTEM.INT32 whatever the size
@@ -89,13 +90,10 @@ BEGIN
   END;
   msg := Ropes.FromChars(err.msg^);
   prefix := Ropes.AppendChar(source, ":");
-  IF (Ropes.Length(msg) > Ropes.Length(prefix))
-     & Ropes.Equal(Ropes.Substring(msg, 0, Ropes.Length(prefix)), prefix) THEN
+  IF (Ropes.Length(msg) > Ropes.Length(prefix)) & Ropes.HasPrefixRope(msg, prefix) THEN
     hadErrors := TRUE;
     OvaOut.Flush;
-    n := SHORT(Ropes.Length(msg));
-    WHILE (n > 0) & (Ropes.Fetch(msg, n - 1) = 0AX) DO DEC(n) END;
-    msg := Ropes.Substring(msg, 0, n);
+    msg := Ropes.TrimRightSet(msg, lf);
     ErrRope(msg); Err.Ln
   ELSE Report(source, msg)
   END
@@ -180,8 +178,7 @@ PROCEDURE SetSourceDir(name: Ropes.Rope; stdin: BOOLEAN);
 BEGIN
   OvaConfig.sourceDir := NIL;
   IF ~stdin THEN
-    i := Ropes.Length(name) - 1;
-    WHILE (i >= 0) & (Ropes.Fetch(name, i) # "/") DO DEC(i) END;
+    i := Ropes.RIndexChar(name, "/", Ropes.Length(name) - 1);
     OvaConfig.sourceDir := Ropes.Substring(name, 0, i + 1)
   END
 END SetSourceDir;
@@ -268,5 +265,6 @@ BEGIN
 END Main;
 
 BEGIN
+  Ropes.MakeCharSet(0AX, lf);
   Main
 END OvaFmt.

@@ -22,6 +22,10 @@ TYPE
   (* Writes one list item as a rope; see Join. *)
   Formatter = PROCEDURE (x: Element): Rope;
 
+VAR
+  (* Line feed to blank, for AllOneLine. *)
+  newlineToBlank: Ropes.Mapping;
+
 (* ---- Primitives ---- *)
 
 PROCEDURE Str(s: ARRAY OF CHAR): Rope;
@@ -42,11 +46,9 @@ BEGIN
 END NoEmphasis;
 
 PROCEDURE Bold*(r: Rope): Rope;
-  VAR b: Rope;
 BEGIN
   IF NoEmphasis() THEN RETURN r END;
-  b := Str("**");
-  RETURN Ropes.Cat(Ropes.Cat(b, r), b)
+  RETURN Ropes.Enclose(r, "**", "**")
 END Bold;
 
 PROCEDURE BoldStr*(s: ARRAY OF CHAR): Rope;
@@ -56,7 +58,7 @@ END BoldStr;
 PROCEDURE Italic*(r: Rope): Rope;
 BEGIN
   IF NoEmphasis() THEN RETURN r END;
-  RETURN Ropes.AppendChar(Ropes.Cat(Str("*"), r), "*")
+  RETURN Ropes.Enclose(r, "*", "*")
 END Italic;
 
 (* A section label: a "## " heading in gemtext, whatever -e says, bold
@@ -110,10 +112,8 @@ END SignedImg;
 
 (* r with a period at the end, unless it already ends with one. *)
 PROCEDURE EndWithPeriod*(r: Rope): Rope;
-  VAR len: LONGINT;
 BEGIN
-  len := Ropes.Length(r);
-  IF (len > 0) & (Ropes.Fetch(r, len - 1) = ".") THEN RETURN r END;
+  IF Ropes.HasSuffix(r, ".") THEN RETURN r END;
   RETURN Ropes.AppendChar(r, ".")
 END EndWithPeriod;
 
@@ -122,22 +122,16 @@ PROCEDURE NameDetail*(name: Rope; hasDetail: BOOLEAN; detail: Rope): Rope;
   VAR r: Rope;
 BEGIN
   r := name;
-  IF hasDetail THEN OvaText.Add(r, " ("); r := Ropes.AppendChar(Ropes.Cat(r, detail), ")") END;
+  IF hasDetail THEN r := Ropes.Cat(r, Ropes.Enclose(detail, " (", ")")) END;
   RETURN r
 END NameDetail;
-
-PROCEDURE ToSpace(c: CHAR): CHAR;
-BEGIN
-  IF c = 0AX THEN RETURN " " END;
-  RETURN c
-END ToSpace;
 
 (* r with every line feed a blank: for an h-m-m node, or a raw table's
    cell, which hold one line of text. *)
 PROCEDURE AllOneLine*(r: Rope): Rope;
 BEGIN
   IF Ropes.IndexChar(r, 0AX, 0) < 0 THEN RETURN r END;
-  RETURN Ropes.Map(r, ToSpace)
+  RETURN Ropes.Translate(r, newlineToBlank)
 END AllOneLine;
 
 (* YAML prose as the sheet formats (-X, -S) hold it: each line trimmed
@@ -213,19 +207,17 @@ END HalfTVText;
 
 (* " (text)" appended to r. *)
 PROCEDURE AddParens(VAR r: Rope; text: Rope);
-BEGIN OvaText.Add(r, " ("); r := Ropes.AppendChar(Ropes.Cat(r, text), ")")
+BEGIN r := Ropes.Cat(r, Ropes.Enclose(text, " (", ")"))
 END AddParens;
 
 (* The items of l, each written by f, joined with ", ". *)
 PROCEDURE Join(l: OvaEntities.List; f: Formatter): Rope;
-  VAR r: Rope; i: INTEGER;
+  VAR p: Ropes.Pieces; i: INTEGER;
 BEGIN
-  r := NIL;
-  FOR i := 0 TO l.n - 1 DO
-    IF i > 0 THEN OvaText.Add(r, ", ") END;
-    r := Ropes.Cat(r, f(l.items[i]))
-  END;
-  RETURN r
+  IF l.n = 0 THEN RETURN NIL END;
+  NEW(p, l.n);
+  FOR i := 0 TO l.n - 1 DO p[i] := f(l.items[i]) END;
+  RETURN Ropes.Join(p, 0, l.n, ", ")
 END Join;
 
 (* ---- Perks and Flaws ---- *)
@@ -242,11 +234,10 @@ BEGIN
   RETURN r
 END FormatPerkFlaw;
 
-(* Appends text to parts, after "; " if parts isn't empty. *)
+(* Appends text to parts, after "; " if parts isn't empty, even if
+   text is. *)
 PROCEDURE AddPart(VAR parts: Rope; text: Rope);
-BEGIN
-  IF parts # NIL THEN OvaText.Add(parts, "; ") END;
-  parts := Ropes.Cat(parts, text)
+BEGIN parts := Ropes.CatSep(parts, "; ", text)
 END AddPart;
 
 (* " [Perks: ...; Flaws: ...; 5 Endurance]" for an Ability or a SubItem,
@@ -263,7 +254,7 @@ BEGIN
       Str(" Endurance")))
   END;
   IF parts = NIL THEN RETURN NIL END;
-  RETURN Ropes.AppendChar(Ropes.Cat(Str(" ["), parts), "]")
+  RETURN Ropes.Enclose(parts, " [", "]")
 END FormatModifiersBracket;
 
 (* Appends "label: text" to parts, after "; " if parts isn't empty. *)
@@ -283,7 +274,7 @@ BEGIN
   IF a.perks.n > 0 THEN AddClause(parts, "Perks", Join(a.perks, FormatPerkFlaw)) END;
   IF a.flaws.n > 0 THEN AddClause(parts, "Flaws", Join(a.flaws, FormatPerkFlaw)) END;
   IF parts = NIL THEN RETURN NIL END;
-  RETURN Ropes.AppendChar(Ropes.Cat(Str("("), parts), ")")
+  RETURN Ropes.Enclose(parts, "(", ")")
 END FormatAttackClause;
 
 (* ---- Item lines ---- *)
@@ -360,6 +351,11 @@ BEGIN
   OvaText.Add(r, " END)");
   RETURN r
 END FormatShortSpellLine;
+
+(* Perks or Flaws, each as FormatPerkFlaw writes it, joined with ", ". *)
+PROCEDURE JoinPerksFlaws*(l: OvaEntities.List): Rope;
+BEGIN RETURN Join(l, FormatPerkFlaw)
+END JoinPerksFlaws;
 
 (* Abilities or SubItems, joined with ", ". *)
 PROCEDURE JoinSubItems*(l: OvaEntities.List): Rope;
@@ -640,7 +636,7 @@ BEGIN
   END;
 
   IF e.hasTagline THEN
-    Line(Italic(Ropes.AppendChar(Ropes.Cat(Str('"'), e.tagline), '"'))); OvaOut.Ln
+    Line(Italic(Ropes.Enclose(e.tagline, '"', '"'))); OvaOut.Ln
   END;
   IF e.hasSummary THEN Line(Italic(e.summary)); OvaOut.Ln END;
   IF e.hasBackground THEN
@@ -689,15 +685,15 @@ PROCEDURE CreationRules*(e: OvaEntities.Entity; VAR r: Rope): BOOLEAN;
 BEGIN
   r := NIL; first := TRUE;
   IF e.options.hasBaseZero THEN
-    t := Ropes.AppendChar(Ropes.Cat(Str("Base Zero (±"), TrimImg(e.options.baseZero)), ")");
+    t := Ropes.Enclose(TrimImg(e.options.baseZero), "Base Zero (±", ")");
     AddItem(r, first, t); first := FALSE
   END;
   IF e.options.hasPowerCeiling THEN
-    t := Ropes.AppendChar(Ropes.Cat(Str("Power Ceiling ("), TrimImg(e.options.powerCeiling)), ")");
+    t := Ropes.Enclose(TrimImg(e.options.powerCeiling), "Power Ceiling (", ")");
     AddItem(r, first, t); first := FALSE
   END;
   IF e.options.hasStartingLevels THEN
-    t := Ropes.AppendChar(Ropes.Cat(Str("Starting Levels ("), TrimImg(e.options.startingLevels)), ")");
+    t := Ropes.Enclose(TrimImg(e.options.startingLevels), "Starting Levels (", ")");
     AddItem(r, first, t); first := FALSE
   END;
   IF e.options.scaledCost THEN AddItem(r, first, Str("Scaled Cost")); first := FALSE END;
@@ -797,4 +793,6 @@ BEGIN
   PrintTail(e)
 END ProcessEntity;
 
+BEGIN
+  IF ~Ropes.MakeMapping(0AX, " ", newlineToBlank) THEN HALT(1) END
 END OvaCommon.

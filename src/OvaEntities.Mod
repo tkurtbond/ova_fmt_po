@@ -279,19 +279,18 @@ END ResetErrors;
    and "PATH: " prefixes or its final line feed: just what the Ada
    binding's exception message says, as in 'not a valid integer: "x"'. *)
 PROCEDURE ErrorText(err: Fyaml.Error): Rope;
-  VAR r, p: Rope; i: LONGINT;
+  VAR r: Rope; i: LONGINT;
 BEGIN
   r := Ropes.FromChars(err.msg^);
   i := Ropes.Find(r, ": error: ", 0);
   IF i >= 0 THEN r := Ropes.Substring(r, i + 9, Ropes.Length(r) - i - 9) END;
   IF err.path # NIL THEN
-    p := Ropes.FromString(err.path^); OvaText.Add(p, ": ");
-    IF (Ropes.Length(r) >= Ropes.Length(p)) & Ropes.Equal(Ropes.Substring(r, 0, Ropes.Length(p)), p) THEN
-      r := Ropes.Substring(r, Ropes.Length(p), Ropes.Length(r) - Ropes.Length(p))
+    i := Ropes.Length(Ropes.FromString(err.path^));
+    IF Ropes.HasPrefix(r, err.path^) & Ropes.MatchAt(r, i, ": ") THEN
+      r := Ropes.Substring(r, i + 2, Ropes.Length(r) - i - 2)
     END
   END;
-  i := Ropes.Length(r);
-  IF (i > 0) & (Ropes.Fetch(r, i - 1) = 0AX) THEN r := Ropes.Substring(r, 0, i - 1) END;
+  IF Ropes.HasSuffix(r, 0AX) THEN r := Ropes.Substring(r, 0, Ropes.Length(r) - 1) END;
   RETURN r
 END ErrorText;
 
@@ -630,11 +629,7 @@ END LoadAttack;
 
 (* The number of slashes in r. *)
 PROCEDURE Slashes(r: Rope): INTEGER;
-  VAR n: INTEGER; i: LONGINT;
-BEGIN
-  n := 0; i := Ropes.IndexChar(r, "/", 0);
-  WHILE i >= 0 DO INC(n); i := Ropes.IndexChar(r, "/", i + 1) END;
-  RETURN n
+BEGIN RETURN SHORT(Ropes.Count(r, "/"))
 END Slashes;
 
 (* The combat: block m into c.  m has no "name" of its own, so these
