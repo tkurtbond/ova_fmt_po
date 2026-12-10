@@ -1388,7 +1388,9 @@ checks before and after.
   - `OvaHmm` and the remaining `" (...)"` builders use `Enclose`.
 - Kept, and why:
   - `FoldCI`, `ToUpper`, `Lower` and `Upper` fold Latin-1, but Ropes
-    folds ASCII only.
+    folds ASCII only. That folding garbles UTF-8. The fix is planned
+    in ova_fmt's `PLAN.md`, §9 item 11, "UTF-8 case folding": Ada
+    first, then here through `RopesUtf8`.
   - `SortByName` sorts `Elements` on two keys, which `Ropes.Sort`
     can't do.
   - `OvaForm.Escape` (JSON) and `OvaRst.HtmlEscape`, which already
