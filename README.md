@@ -68,11 +68,12 @@ You need:
 - poc, with its runtime library `poc-rtl`, on `PATH` (override with
   `POC=`), and clang, which poc runs.
 - libfyaml, found through `pkg-config`.
-- The poc libraries `argparser` and `ropes`, installed by
-  `make -f pocGNUmakefile install` in ArgParser and Ropes, and
-  `polibfyaml`, installed by `make install` in
-  `~/Repos/Oberon/polibfyaml`, all into `POCLIBDIR` (default
-  `~/.local/lib/poc`).
+- The poc libraries `argparser`, `ropes` and `ropesutf8`, installed
+  by `make -f pocGNUmakefile install` in ArgParser and Ropes, and
+  `pounicode` and `polibfyaml`, installed by `make install` in
+  `~/Repos/Oberon/pounicode` and `~/Repos/Oberon/polibfyaml`, all
+  into `POCLIBDIR` (default `~/.local/lib/poc`). Install `pounicode`
+  before `ropesutf8`, which is built against it.
   Install them again after upgrading poc, which refuses a library
   another version built.
 - For `make golden` only, the Ada binary (`ADA_OVA_FMT`, default

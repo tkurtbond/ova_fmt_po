@@ -4,7 +4,7 @@ MODULE OvaText; (* What this program needs of text that Ropes doesn't have *)
    directly for whatever it provides.  This module adds only what it
    lacks, or names it as the Ada version does, in the forms the Ada
    version's output depends on: decimal integers, its trimming and its
-   Latin-1 case mapping (Ropes' own differ: see Trim, Lower and Upper),
+   UTF-8 case mapping (Ropes' own differ: see Trim, FoldCI and ToUpper),
    a growable list of ropes with Join, and a flat copy for the few
    procedures that take an ARRAY OF CHAR.  Most of these are now thin
    wrappers of Ropes' own, which Ropes took over from here and from the
@@ -15,7 +15,7 @@ MODULE OvaText; (* What this program needs of text that Ropes doesn't have *)
    rope alone: optional fields carry their own has-flags (OvaEntities).
    Lengths are in bytes, as the Ada version's are. *)
 
-IMPORT Ropes;
+IMPORT Ropes, RopesUtf8;
 
 TYPE
   Rope* = Ropes.Rope;
@@ -68,44 +68,26 @@ END Trim;
 
 (* ---- Case ---- *)
 
-(* Ada.Characters.Handling.To_Lower, which the Ada version sorts with:
-   it lowers A..Z and also the Latin-1 capitals C0X..DEX except D7X.
-   In UTF-8 those are lead bytes, so this doesn't lower non-ASCII
-   letters, but it does move names starting with some of them relative
-   to others.  Copied as is so that names sort as they do in the Ada
-   version.  Ropes.LowerChar folds A..Z only. *)
-PROCEDURE Lower(c: CHAR): CHAR;
-BEGIN
-  IF ((c >= "A") & (c <= "Z")) OR ((c >= 0C0X) & (c <= 0DEX) & (c # 0D7X)) THEN
-    RETURN CHR(ORD(c) + 32)
-  END;
-  RETURN c
-END Lower;
+(* The Ada version maps case with Ova_Fmt.Utf8_Case, as UTF-8 (the Ada
+   ova_fmt's PLAN.md, §9 item 11): simple mapping, one code point to
+   one, from tables generated from the UCD, with invalid UTF-8 passed
+   through unchanged.  RopesUtf8 maps the same way, through pounicode's
+   tables from the same UCD version, and Ropes' own test-poc checks the
+   two agree byte for byte.  Ropes.LowercaseAscii and UppercaseAscii
+   map A..Z only. *)
 
-(* Ada.Characters.Handling.To_Upper, which the groff-in-reST format
-   uses for the name in an "Attacks & Combat Stats (NAME)" caption: it
-   raises a..z and the Latin-1 small letters E0X..FEX except F7X (DFX
-   and FFX have no capital in Latin-1).  On UTF-8 text that changes the
-   lead byte of some multi-byte characters, so a name with, say, an em
-   dash in it comes out as different (invalid) bytes, as it does in the
-   Ada version; copied as is, so the output is the same. *)
-PROCEDURE Upper(c: CHAR): CHAR;
-BEGIN
-  IF ((c >= "a") & (c <= "z")) OR ((c >= 0E0X) & (c <= 0FEX) & (c # 0F7X)) THEN
-    RETURN CHR(ORD(c) - 32)
-  END;
-  RETURN c
-END Upper;
-
-(* r with every byte lowered as the Ada version lowers it: the key
-   names are sorted by. *)
+(* r lowered as the Ada version lowers it, Utf8_Case.Lower: the key
+   names are sorted by.  Lowered, not folded (RopesUtf8.Fold), since
+   the two differ for a few characters, final ς among them. *)
 PROCEDURE FoldCI*(r: Rope): Rope;
-BEGIN RETURN Ropes.Map(r, Lower)
+BEGIN RETURN RopesUtf8.Lower(r)
 END FoldCI;
 
-(* r with every byte raised as the Ada To_Upper raises it. *)
+(* r raised as the Ada version raises it, Utf8_Case.Upper: the name in
+   the groff-in-reST format's "Attacks & Combat Stats (NAME)"
+   caption.  ß stays ß. *)
 PROCEDURE ToUpper*(r: Rope): Rope;
-BEGIN RETURN Ropes.Map(r, Upper)
+BEGIN RETURN RopesUtf8.Upper(r)
 END ToUpper;
 
 (* ---- List ---- *)

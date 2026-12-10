@@ -73,14 +73,15 @@ to what ova_fmt needs, plus `ToUpper`.
   a file is loaded before any of it is written, so a file with any
   problem writes nothing.
 - **Sorting.** Abilities, Weaknesses, sub-items and Perks/Flaws are
-  sorted by name then detail, folded as Ada's `To_Lower` folds them
-  (Latin-1 capitals included), with a stable insertion sort, as the
+  sorted by name then detail, lowered as UTF-8 as the Ada version
+  lowers them (below, "UTF-8 case mapping"), with a stable insertion
+  sort, as the
   Ada version's `Stable_Sort` (it used `Generic_Sorting.Sort`, which
   needn't be stable, until 2026-10-10).
-- **`To_Upper`.** groff-in-reST's "Attacks & Combat Stats (NAME)"
-  caption upper-cases the name with Ada's Latin-1 `To_Upper`, which
-  changes some UTF-8 lead bytes; `OvaText.ToUpper` does the same, so
-  the output matches.
+- **Upper case.** groff-in-reST's "Attacks & Combat Stats (NAME)"
+  caption upper-cases the name as UTF-8 with the Ada
+  `Utf8_Case.Upper`; `OvaText.ToUpper` does the same with
+  `RopesUtf8.Upper`, so the output matches.
 - **Help** exits with status 1, as the Ada version's `Help_Requested`
   handler does.
 
@@ -1387,15 +1388,51 @@ checks before and after.
     and the portrait path's check uses `HasPrefix`.
   - `OvaHmm` and the remaining `" (...)"` builders use `Enclose`.
 - Kept, and why:
-  - `FoldCI`, `ToUpper`, `Lower` and `Upper` fold Latin-1, but Ropes
-    folds ASCII only. That folding garbles UTF-8. The fix is planned
-    in ova_fmt's `PLAN.md`, §9 item 11, "UTF-8 case folding": Ada
-    first, then here through `RopesUtf8`.
+  - `FoldCI`, `ToUpper`, `Lower` and `Upper` folded Latin-1, but
+    Ropes folds ASCII only. That folding garbled UTF-8; it is fixed
+    now (below, "UTF-8 case mapping").
   - `SortByName` sorts `Elements` on two keys, which `Ropes.Sort`
     can't do.
   - `OvaForm.Escape` (JSON) and `OvaRst.HtmlEscape`, which already
     walk the rope once.
   - `OvaForm`'s `IsDash` and `Step` are still used for measuring.
+
+## UTF-8 case mapping [done]
+
+The Ada version mapped case with GNAT's Latin-1 `To_Lower` and
+`To_Upper`, byte by byte, which garbled UTF-8: a name with an em dash
+came out of the groff caption as invalid bytes, and names starting
+with some letters sorted out of place. Both versions now map case as
+UTF-8 (ova_fmt's `PLAN.md`, §9 item 11; 2026-12-10): simple mapping,
+one code point to one, from the UCD's `UnicodeData.txt`, with invalid
+UTF-8 passed through unchanged.
+
+- The Ada version: `Ova_Fmt.Utf8_Case` (ova_fmt `d970ad8`), with
+  tables generated from UCD 18.0.0, since GNAT's own are Unicode 4.0.
+- Here: `OvaText.FoldCI` and `ToUpper` are `RopesUtf8.Lower` and
+  `Upper`, from Ropes' new poc-only companion module, which maps
+  through pounicode's tables (also UCD 18.0.0). The Latin-1 `Lower`
+  and `Upper` are gone. Lowered, not folded: `RopesUtf8.Fold` differs
+  from the Ada `Lower` for final ς, ϐ and a few others.
+- Ropes' `test-utf8` runs the Ada `utf8_case_check` and `RopesUtf8`
+  over the same 3205 lines (every mapped code point, invalid and
+  truncated sequences, random strings) and requires the same bytes.
+- New fixture `test/data/Casefold.yaml`, from the Ada `test-data`:
+  accented, German and Greek names given in pairs the folding orders
+  (éclair/Élan, σάλος/Σκιά, ängst/Ärger), and a name with ß and an
+  em dash for the groff caption, all of which the Latin-1 mapping got
+  wrong. (libfyaml refuses invalid UTF-8, so no fixture has any.) Being a
+  `[A-Z]*` fixture, it is in every format case: 22 new golden files,
+  and `all-terse` and `all-hmm` gained its entity. No other golden
+  file changed.
+- `TestText`'s Latin-1 checks became UTF-8 ones, and checks that
+  invalid UTF-8 passes through.
+- `make test` passed all 1628 checks. Planting the old Latin-1
+  `OvaText` failed 28: the four new `TestText` checks, every
+  `Casefold` case and both `all-*` cases.
+- `OvaSheet` still upper-cases the NPC type with
+  `Ropes.UppercaseAscii`: the types are ASCII, and the sheet is this
+  port's own.
 
 ## Open questions
 

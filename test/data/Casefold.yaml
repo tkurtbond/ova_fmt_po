@@ -1,0 +1,50 @@
+---
+# Casefold.yaml -- a synthetic fixture, NOT transcribed from the
+# rulebook (every name here is invented for this test), for UTF-8 case
+# mapping (PLAN.md §9 item 11, Ova_Fmt.Utf8_Case).
+#
+# The Abilities and Weaknesses are given out of order, in pairs whose
+# order the case folding decides. Lowered as UTF-8, "éclair" sorts
+# before "élan", "σάλος" before "σκιά" and "ängst" before "ärger". The
+# old Latin-1 folding changed the lead bytes of "É", "Σ" and "Ä" and
+# so sorted each pair the other way.
+#
+# The name goes upper-cased into -G's combat-table caption: "SOFÍA
+# WEIß — ΣΚΙΆ", where simple case mapping leaves "ß" as it is (full
+# mapping would make it "SS"). The old Latin-1 upper-casing left the
+# accented and Greek letters lower case and turned the em dash's
+# first byte, E2, into C2.
+#
+# There is no invalid UTF-8 here: libfyaml refuses a file with any
+# ("plain scalar is malformed UTF8"), so test/utf8_case.py checks that
+# case on its own.
+
+- name: Sofía Weiß — Σκιά
+  abilities:
+    - name: Élan
+      level: 1
+    - name: éclair
+      level: 1
+      detail: Lightning
+    - name: Σκιά
+      level: 2
+    - name: σάλος
+      level: 1
+    - name: Attack
+      level: 2
+      detail: Ölwurf
+  weaknesses:
+    - name: Ärger
+      level: -1
+    - name: ängst
+      level: -1
+  combat:
+    defense: 3
+    health: 25
+    endurance: 20
+    attacks:
+      - name: Σκιά Strike
+        roll: 3
+        dx: 2
+        endurance: 0
+...

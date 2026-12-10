@@ -235,8 +235,10 @@ BEGIN
   l.items[l.n] := x; INC(l.n)
 END Add;
 
-(* -1, 0 or 1 as a's name, then detail, folded as the Ada To_Lower
-   folds them, comes before, with or after b's. *)
+(* -1, 0 or 1 as a's name, then detail, lowered as the Ada version
+   lowers them (OvaText.FoldCI), comes before, with or after b's.
+   UTF-8's byte order is code-point order, so this is code-point order
+   once lowered. *)
 PROCEDURE CompareKeys(an, ad, bn, bd: Rope): INTEGER;
   VAR c: INTEGER;
 BEGIN

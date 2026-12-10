@@ -31,7 +31,8 @@ not a design doc. A change to the Ada program belongs here too.
 | Ada program | `~/Repos/RPG/Tools/ova_fmt/` (`src/`, `PLAN.md`, `test-data/`) |
 | Ada binary (the oracle for `make golden`) | `~/Repos/RPG/Tools/ova_fmt/ova_fmt` (`gprbuild -p -P ova_fmt.gpr` there) |
 | The sibling poc port this one follows | `~/Repos/RPG/Tools/pobesm2_fmt2/` |
-| Ropes | `~/Repos/Oberon/Ropes/`; poc library `ropes` in `$POCLIBDIR` |
+| Ropes | `~/Repos/Oberon/Ropes/`; poc libraries `ropes` and `ropesutf8` (UTF-8 case mapping) in `$POCLIBDIR` |
+| pounicode (Unicode tables, UTF-8) | `~/Repos/Oberon/pounicode/`; poc library `pounicode` in `$POCLIBDIR` |
 | ArgParser (command-line parsing) | `~/Repos/Oberon/ArgParser/`; poc library `argparser` in `$POCLIBDIR` (default `~/.local/lib/poc`) |
 | polibfyaml (YAML) | `~/Repos/Oberon/polibfyaml/` (`AGENTS.md`, `src/`, `test/poc-gc.supp`, `test/vg-reachable.sh`); poc library `polibfyaml` in `$POCLIBDIR` |
 | poc | installed from the Peaseblossom RPM: `/usr/bin/poc`, its runtime library `poc-rtl` under `/usr/lib/poc` |
@@ -118,9 +119,11 @@ make print-VAR  # show a makefile variable
 - **Use `Ropes` directly for what it has**; `OvaText` holds only what
   it lacks: `Add`, `Int`, `Trim` (blank, tab, LF, CR, as the Ada
   `Trim_Whitespace`; not `Ropes.Trim`, which strips form feed too),
-  `FoldCI`/`ToUpper` (Ada's Latin-1 `To_Lower`/`To_Upper`, which the
-  sort order and the groff captions depend on; not `Ropes`' ASCII
-  ones), `List` with `Join`, and `Chars`.
+  `FoldCI`/`ToUpper` (`RopesUtf8.Lower`/`Upper`, as the Ada
+  `Ova_Fmt.Utf8_Case.Lower`/`Upper`, which the sort order and the
+  groff captions depend on; not `Ropes`' ASCII ones, nor
+  `RopesUtf8.Fold`, which differs for ς and a few others), `List`
+  with `Join`, and `Chars`.
 - **`Ropes.Length` counts bytes**, as Ada's `'Length` does: header
   underlines are as many bytes as the title.
 - **Callbacks (`Ropes.Mapper`, `OvaCommon`'s `Formatter`, the loaders)

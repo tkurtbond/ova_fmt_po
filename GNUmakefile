@@ -2,11 +2,11 @@
 # Peaseblossom Oberon Compiler.  See AGENTS.md and PLAN.md.
 #
 # poc builds a program from its main module's source.  The shared
-# modules come compiled, from the poc libraries argparser, ropes and
-# polibfyaml (FyThin's C part included) on the library path; the
-# program's own modules it finds on the import path (src/, and test/
-# for the tests) and compiles again on each build, so there is no import
-# order to keep: a new module needs no rule.  What poc writes -- each
+# modules come compiled, from the poc libraries argparser, ropes,
+# ropesutf8, pounicode and polibfyaml (FyThin's C part included) on the
+# library path; the program's own modules it finds on the import path
+# (src/, and test/ for the tests) and compiles again on each build, so
+# there is no import order to keep: a new module needs no rule.  What poc writes -- each
 # module's .sym, .ll and .o, and the programs -- goes into $(OBJ).
 #
 # Every program writes this repo's modules' files into the same $(OBJ),
@@ -27,13 +27,14 @@ POCFLAGS := -OC
 FYAML_LIBS := $(shell pkg-config --libs libfyaml)
 LINK := $(foreach f,$(FYAML_LIBS),-link $(f))
 
-# The libraries argparser and ropes are installed by the ArgParser and
-# Ropes repos (make -f pocGNUmakefile install), and polibfyaml by
-# polibfyaml (make install), all in POCLIBDIR.  None of their sources is
+# The libraries argparser, ropes and ropesutf8 are installed by the
+# ArgParser and Ropes repos (make -f pocGNUmakefile install), and
+# pounicode and polibfyaml by their repos (make install), all in
+# POCLIBDIR.  None of their sources is
 # copied here.  Args and Err come from poc's runtime library, poc-rtl.
 # POCLIBDIR doesn't follow PREFIX, which says where this program installs.
 POCLIBDIR ?= $(HOME)/.local/lib/poc
-SHAREDLIBS := argparser ropes polibfyaml
+SHAREDLIBS := argparser ropes ropesutf8 pounicode polibfyaml
 LIBPATH := -library-path $(abspath $(POCLIBDIR))
 
 # The libraries this build takes are the ones in $(POCLIBDIR).  A library
@@ -60,7 +61,7 @@ TESTBINS    := $(TESTS:%=$(OBJ)/%)
 # Only building needs the shared modules, so the cleaning targets don't
 # check for them.
 ifneq ($(if $(MAKECMDGOALS),$(filter-out clean testclean uninstall golden print-%,$(MAKECMDGOALS)),all),)
-$(foreach l,$(SHAREDLIBS),$(if $(wildcard $(POCLIBDIR)/*/OC/$(l).library),,$(error the $(l) library is not in $(POCLIBDIR); $(if $(filter polibfyaml,$(l)),run make install in ~/Repos/Oberon/polibfyaml,run make -f pocGNUmakefile install in ~/Repos/Oberon/$(if $(filter ropes,$(l)),Ropes,ArgParser)))))
+$(foreach l,$(SHAREDLIBS),$(if $(wildcard $(POCLIBDIR)/*/OC/$(l).library),,$(error the $(l) library is not in $(POCLIBDIR); $(if $(filter polibfyaml pounicode,$(l)),run make install in ~/Repos/Oberon/$(l),run make -f pocGNUmakefile install in ~/Repos/Oberon/$(if $(filter ropes%,$(l)),Ropes,ArgParser)))))
 endif
 
 .PHONY: all test golden valgrind rst pdf gemtext markdown html groff hmm inline form sheet redraw onecol fonts widths install uninstall clean testclean

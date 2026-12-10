@@ -44,15 +44,19 @@ PROCEDURE TestCase;
   VAR s: ARRAY 4 OF CHAR; r: Rope;
 BEGIN
   Check.Check(Is(OvaText.FoldCI(Ropes.FromString("AbC-z")), "abc-z"), "FoldCI lowers A..Z");
+  Check.Check(Is(OvaText.FoldCI(Ropes.FromString("Élan ΣΑΣ Ölwurf")), "élan σασ ölwurf"),
+    "FoldCI lowers UTF-8 letters, Σ to σ, as Ada's Utf8_Case.Lower");
   s[0] := 0C3X; s[1] := 0D7X; s[2] := 0DEX; s[3] := 0X;
   r := OvaText.FoldCI(Ropes.FromString(s));
-  Check.Check((Ropes.Fetch(r, 0) = 0E3X) & (Ropes.Fetch(r, 1) = 0D7X) & (Ropes.Fetch(r, 2) = 0FEX),
-    "FoldCI lowers Latin-1 capitals but D7X, as Ada's To_Lower");
+  Check.Check((Ropes.Fetch(r, 0) = 0C3X) & (Ropes.Fetch(r, 1) = 0D7X) & (Ropes.Fetch(r, 2) = 0DEX),
+    "FoldCI passes invalid UTF-8 through unchanged");
   Check.Check(Is(OvaText.ToUpper(Ropes.FromString("Arasuni-9")), "ARASUNI-9"), "ToUpper raises a..z");
+  Check.Check(Is(OvaText.ToUpper(Ropes.FromString("Sofía Weiß — Σκιά")), "SOFÍA WEIß — ΣΚΙΆ"),
+    "ToUpper raises UTF-8 letters, keeps ß and the em dash, as Ada's Utf8_Case.Upper");
   s[0] := 0E2X; s[1] := 0F7X; s[2] := 0FFX; s[3] := 0X;
   r := OvaText.ToUpper(Ropes.FromString(s));
-  Check.Check((Ropes.Fetch(r, 0) = 0C2X) & (Ropes.Fetch(r, 1) = 0F7X) & (Ropes.Fetch(r, 2) = 0FFX),
-    "ToUpper raises Latin-1 small letters but F7X and FFX, as Ada's To_Upper");
+  Check.Check((Ropes.Fetch(r, 0) = 0E2X) & (Ropes.Fetch(r, 1) = 0F7X) & (Ropes.Fetch(r, 2) = 0FFX),
+    "ToUpper passes invalid UTF-8 through unchanged");
   r := Long("lowercase text in a leaf, ", "more lowercase in a second, ", "and a third");
   Check.Check(Is(OvaText.ToUpper(r), "LOWERCASE TEXT IN A LEAF, MORE LOWERCASE IN A SECOND, AND A THIRD"),
     "ToUpper across leaves")

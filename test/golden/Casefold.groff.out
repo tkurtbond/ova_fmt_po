@@ -1,0 +1,81 @@
+Sofía Weiß — Σκιά
+=========================
+
+.. raw:: ms
+
+   .br
+   .mso hdtbl.tmac
+   .ne 18
+   .TBL cols=2 border=0 csp=4p cpd=0
+   .TR
+   .TD
+   .TBL cols=2 border=.5p bc=black csp=2p cpd=2p width='15% 85%'
+   .CPTN val=b Abilities
+   .TR
+   .TH Level
+   .TH Name
+   .TR
+   .TD hal=r +2
+   .TD
+   Attack (Ölwurf)
+   .TR
+   .TD hal=r +1
+   .TD
+   éclair (Lightning)
+   .TR
+   .TD hal=r +1
+   .TD
+   Élan
+   .TR
+   .TD hal=r +1
+   .TD
+   σάλος
+   .TR
+   .TD hal=r +2
+   .TD
+   Σκιά
+   .ETB
+   .TD
+   .TBL cols=2 border=.5p bc=black csp=2p cpd=2p width='15% 85%'
+   .CPTN val=b Weaknesses
+   .TR
+   .TH Level
+   .TH Name
+   .TR
+   .TD hal=r −1
+   .TD
+   ängst
+   .TR
+   .TD hal=r −1
+   .TD
+   Ärger
+   .ETB
+   .ETB
+   .ne 14
+   .TBL cols=4 border=.5p bc=black csp=2p cpd=2p width='25% 25% 25% 25%'
+   .CPTN val=b "Attacks & Combat Stats (SOFÍA WEIß — ΣΚΙΆ)"
+   .TR
+   .TH Name
+   .TH Roll
+   .TH DX
+   .TH End
+   .TR
+   .TD
+   \fBΣκιά Strike\fP
+   .TD hal=c 3
+   .TD hal=c
+   2
+   .TD hal=c 0
+   .TR
+   .TH Defense
+   .TH Health
+   .TH Endurance
+   .TH TV
+   .TR
+   .TD hal=c
+   \fB3\fP
+   .TD hal=c \fB25\fP
+   .TD hal=c \fB20\fP
+   .TD hal=c \fB—\fP
+   .ETB
+

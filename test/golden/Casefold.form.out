@@ -1,0 +1,32 @@
+[
+  [
+    {
+      "pages": [1, 2],
+      "sub": [],
+      "fields": {
+        "Character Name": "Sofía Weiß — Σκιά",
+        "Abilities Dice1": "+2",
+        "Ability 1": "Attack (Ölwurf)",
+        "Abilities Dice2": "+1",
+        "Ability 2": "éclair (Lightning)",
+        "Abilities Dice3": "+1",
+        "Ability 3": "Élan",
+        "Abilities Dice4": "+1",
+        "Ability 4": "σάλος",
+        "Abilities Dice5": "+2",
+        "Ability 5": "Σκιά",
+        "Weakness Dice 1": "-1",
+        "Weakness 1": "ängst",
+        "Weakness Dice 2": "-1",
+        "Weakness 2": "Ärger",
+        "Attack 1": "Σκιά Strike",
+        "roll": "3",
+        "dx": "2",
+        "end": "0",
+        "Defense": "3",
+        "Health": "25",
+        "Endurance": "20"
+      }
+    }
+  ]
+]
