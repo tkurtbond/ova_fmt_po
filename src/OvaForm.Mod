@@ -498,7 +498,7 @@ BEGIN OvaOut.Char('"'); OvaOut.Rope(Escape(r)); OvaOut.Char('"')
 END PutString;
 
 PROCEDURE PutFill(f: Fill);
-  VAR i: INTEGER;
+  VAR i: LONGINT;
 BEGIN
   OvaOut.String("    {"); OvaOut.Ln;
   OvaOut.String('      "pages": ['); OvaOut.Rope(f.pages); OvaOut.String("],"); OvaOut.Ln;

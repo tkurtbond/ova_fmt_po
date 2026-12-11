@@ -26,11 +26,9 @@ TYPE
   Items* = Ropes.Pieces;
 
   (* A growable list of ropes: items[0 .. n-1], any of which may be NIL
-     (the empty rope).  Clear a List before its first use. *)
-  List* = RECORD
-    items-: Items;
-    n-: INTEGER
-  END;
+     (the empty rope).  Ropes' PieceList, whose n is a LONGINT.  Clear
+     a List before its first use. *)
+  List* = Ropes.PieceList;
 
 VAR
   (* The characters Trim strips. *)
@@ -93,25 +91,17 @@ END ToUpper;
 (* ---- List ---- *)
 
 PROCEDURE Clear*(VAR l: List);
-BEGIN l.items := NIL; l.n := 0
+BEGIN Ropes.ClearList(l)
 END Clear;
 
 PROCEDURE Append*(VAR l: List; r: Rope);
-  VAR t: Items; i: INTEGER;
-BEGIN
-  IF l.items = NIL THEN NEW(l.items, 8); l.n := 0
-  ELSIF l.n = LEN(l.items^) THEN
-    NEW(t, 2 * l.n);
-    FOR i := 0 TO l.n - 1 DO t[i] := l.items[i] END;
-    l.items := t
-  END;
-  l.items[l.n] := r; INC(l.n)
+BEGIN Ropes.AppendPiece(l, r)
 END Append;
 
 (* The items joined with sep between them; NIL (empty) for an empty
    list. *)
 PROCEDURE Join*(l: List; sep: ARRAY OF CHAR): Rope;
-BEGIN RETURN Ropes.Join(l.items, 0, l.n, sep)
+BEGIN RETURN Ropes.JoinList(l, sep)
 END Join;
 
 (* ---- Flat copies ---- *)

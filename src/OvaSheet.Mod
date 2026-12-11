@@ -730,7 +730,7 @@ BEGIN
 END PutFluff;
 
 PROCEDURE PutSections(ss: Sections);
-  VAR i, from, to, n: INTEGER; c: Rope;
+  VAR from, to, n: INTEGER; i: LONGINT; c: Rope;
 BEGIN
   IF (ss.labels.n = 0) & (ss.fluff = NIL) THEN RETURN END;
   Line(".CP");
