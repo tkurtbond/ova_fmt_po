@@ -203,7 +203,7 @@
 \f[NSCSB]\s[18]1
 .SP p2
 .L 47.69 38.70
-\f[NSR]\s[8]**Pack.** Hunting together.
+\f[NSB]\s[8]Pack.\f[NSR]\s[8] Hunting together.
 .SP p1
 .L 49.31 148.50
 \f[NSR]\s[12]Swarm
@@ -225,4 +225,4 @@
 \f[NSCSB]\s[18]1
 .SP p2
 .L 47.69 38.70
-\f[NSR]\s[8]**Swarm.** No type at all.
+\f[NSB]\s[8]Swarm.\f[NSR]\s[8] No type at all.

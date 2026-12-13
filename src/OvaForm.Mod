@@ -25,7 +25,7 @@ MODULE OvaForm; (* -X/--form: the official character sheet's form fields as JSON
    copy.  Indexes here are 0-based where the Ada ones are 1-based, so a
    cut is a count of bytes, the Ada index of the cut's last byte. *)
 
-IMPORT OvaCommon, OvaEntities, OvaOut, OvaSheetMap, OvaText, Ropes;
+IMPORT OvaCommon, OvaEntities, OvaMarkup, OvaOut, OvaSheetMap, OvaText, Ropes;
 
 CONST
   LF = 0AX;
@@ -233,6 +233,12 @@ END Fit;
 
 (* ---- Text ---- *)
 
+(* r reflowed (OvaCommon.Reflow), without its emphasis's markers: a
+   form field has one face (OvaMarkup). *)
+PROCEDURE Reflow(r: Rope): Rope;
+BEGIN RETURN OvaMarkup.Strip(OvaCommon.Reflow(r))
+END Reflow;
+
 (* r with each "--" an em dash, U+2014 in UTF-8, as the rulebook sets
    one (and -S does); the Ada Dashes.  Done only as a value is written:
    the measuring above counts "--" as the dash, and a field is cut only
@@ -366,7 +372,7 @@ BEGIN
     Set(f, name, RowText(r));
     IF r.kind # OvaSheetMap.Item THEN OvaText.Append(f.sub, name) END;
     IF ~RowFits(r) THEN AddLine(parts.linesInFull, RowInFull(r)) END;
-    IF r.hasNote THEN AddLine(parts.abilityNotes, OvaCommon.Reflow(r.note)) END
+    IF r.hasNote THEN AddLine(parts.abilityNotes, Reflow(r.note)) END
   END
 END SetRows;
 
@@ -386,7 +392,7 @@ BEGIN
     IF a.hasDescription OR clipped OR ~FitsLine(a.name, AttackSize, TRUE, AttackWidth) THEN
       entry := a.name;
       IF clipped THEN entry := Ropes.Cat(entry, Ropes.Enclose(a.clause, " (", ")")) END;
-      IF a.hasDescription THEN OvaText.Add(entry, ": "); entry := Ropes.Cat(entry, OvaCommon.Reflow(a.description)) END;
+      IF a.hasDescription THEN OvaText.Add(entry, ": "); entry := Ropes.Cat(entry, Reflow(a.description)) END;
       AddLine(parts.attacks, entry)
     END
   END
@@ -403,7 +409,7 @@ BEGIN
   SetAttacks(f, parts, p.attacks);
   notes := NIL;
   IF Ropes.Length(p.npcType) > 0 THEN notes := Ropes.Cat(Str("NPC Type: "), p.npcType) END;
-  IF p.hasCombatNotes THEN AddLine(notes, OvaCommon.Reflow(p.combatNotes)) END;
+  IF p.hasCombatNotes THEN AddLine(notes, Reflow(p.combatNotes)) END;
   IF Ropes.Length(notes) > 0 THEN
     Fit(notes, CombatSize, FALSE, CombatWidth, MaxLines(CombatHeight, CombatSize), fitted, parts.combatNotes);
     SetS(f, "Combat Notes", fitted)
@@ -524,7 +530,7 @@ PROCEDURE MainProse(p: INTEGER; has: BOOLEAN; text, name: Rope; VAR main2: Prose
                     VAR sections: OvaSheetMap.Seq);
   VAR content, rest, label: Rope;
 BEGIN
-  IF has THEN content := OvaCommon.Reflow(text) ELSE content := NIL END;
+  IF has THEN content := Reflow(text) ELSE content := NIL END;
   IF Ropes.Length(content) > 0 THEN
     Fit(content, ProseSize, FALSE, proseWidth[p], MaxLines(proseHeight[p], ProseSize), main2[p], rest);
     label := Label(name, ": "); OvaText.Add(label, proseName[p]); OvaText.Add(label, " (continued)");
@@ -560,10 +566,10 @@ BEGIN
 
   FOR i := 0 TO e.notes.n - 1 DO
     note := e.notes.items[i](OvaEntities.Note);
-    AddSection(sections, Ropes.Cat(Label(e.name, ": "), note.header), OvaCommon.Reflow(note.text))
+    AddSection(sections, Ropes.Cat(Label(e.name, ": "), note.header), Reflow(note.text))
   END;
   IF e.hasCharacterHooks THEN
-    AddSection(sections, Label(e.name, ": Character Hooks"), OvaCommon.Reflow(e.characterHooks))
+    AddSection(sections, Label(e.name, ": Character Hooks"), Reflow(e.characterHooks))
   END;
 
   (* The main sheet is both pages. *)

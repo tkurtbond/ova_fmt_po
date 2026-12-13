@@ -1,0 +1,24 @@
+	Edge *Emphasis* Character With A Name Too Long For The Field (A *test* of emphasis), played by A \*Player\* Whose **Name** Is Also Too Long For Its Field
+		**Background**
+			She is *quick*, **strong** and ***very*** lucky -- *"so far"*, she says. Asterisks that are only text: 5 * 3, **two ***, ****four****, a span with *an * inside*, one \*escaped\*, a backslash \\*before* a span, \n left alone, and one *unclosed.  An *open span  that a paragraph break* ends.
+		**Appearance**
+			*A span long enough that it has to be broken across the lines of the field, which is narrow, so that each line has its own face escape.*
+		**Personality**
+			Calm.
+		**Character Hooks**
+			Hooks with **bold**.
+		**Abilities**
+			Ability *One* +2 (a note with *emphasis* in it)
+		**Weaknesses**
+			Weakness −1
+		**Combat**
+			**NPC Type:** Heroic | **Health:** 40 | **Endurance:** 40 | **Defense:** 3 | **Threat Value (TV):** —
+			**Attacks**
+				**Strike *Hard*:** Roll **3 dice** | **DX 2** | **Endurance Cost: 0**. *hits *very* hard, **twice***
+			**Combat Notes:** ***Combat notes in bold italic, long enough to fill the box and go on past it, so that the cut falls inside the span and the continued notes open it again. More words, more words, more words, more words, more words, more words, more words, more words, more words, more words, more words, more words, more words, more words, more words, more words, more words, more words, more words, more words, more words, more words, more words, more words, more words, more words, more words, more words, more words, more words, more words, more words, more words, more words, more words, the end.***
+		**Notes**
+			**A *Note*** -- The note's text, *in part* italic.
+		**Other Notes**
+			**The other notes are one long bold span, long enough that the field can't hold it all, so that it is cut between the field and the continuation pages, and each part has to have markers of its own for the rest of it to stay bold where it is set on the later page, which it should be, all of it, until the very last word here.**
+		**Fluff**
+			**Concept:** A *test* of emphasis, **Allies:** the **Club**, **Enemies:** the *Rival*.

@@ -25,7 +25,7 @@ MODULE OvaSheetMap; (* An entity mapped onto the official character sheet's slot
    out.  Rows, attacks and pages are made once and never changed, so
    the copies of page 1 can share them. *)
 
-IMPORT OvaCommon, OvaEntities, OvaText, Ropes;
+IMPORT OvaCommon, OvaEntities, OvaMarkup, OvaText, Ropes;
 
 CONST
   AbilitySlots* = 17;
@@ -151,12 +151,13 @@ BEGIN
   RETURN r
 END NewRow;
 
-(* "Name (detail): note", or NIL without a note. *)
+(* "Name (detail): note", or NIL without a note: markup (OvaMarkup),
+   after its name and detail, which aren't, and are escaped. *)
 PROCEDURE NoteOf(s: OvaEntities.SubItem): Rope;
   VAR r: Rope;
 BEGIN
   IF ~s.hasNote THEN RETURN NIL END;
-  r := OvaCommon.NameDetail(s.name, s.hasDetail, s.detail); OvaText.Add(r, ": ");
+  r := OvaMarkup.Literal(OvaCommon.NameDetail(s.name, s.hasDetail, s.detail)); OvaText.Add(r, ": ");
   RETURN Ropes.Cat(r, s.note)
 END NoteOf;
 

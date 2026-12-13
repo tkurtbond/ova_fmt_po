@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # The official character sheet as PDF, end to end: -S -R and -S
 # through ova_sheet.sh and -X through ova_form.sh, read back with
-# pdftotext, pdfinfo, pdfimages, pdftoppm and qpdf (PLAN.md, "Build and
-# tests").  The golden
-# files fix the program's troff and JSON; this checks what becomes of
-# them, so it doesn't fix the PDFs, which depend on the groff and qpdf
-# versions.  Run from the repo root by `make test`, as
+# pdftotext, pdfinfo, pdfimages, pdftoppm, pdffonts and qpdf (PLAN.md,
+# "Build and tests").  The golden files fix the program's troff and
+# JSON; this checks what becomes of them, so it doesn't fix the PDFs,
+# which depend on the groff and qpdf versions.  Run from the repo root by `make test`, as
 #
 #   test/sheet.sh [program]
 #
@@ -25,7 +24,7 @@ failed=0
 
 skip() { echo "skip - sheet.sh: $*"; exit 0; }
 
-for tool in groff pdftotext pdfinfo pdfimages pdftoppm; do
+for tool in groff pdftotext pdfinfo pdfimages pdftoppm pdffonts; do
   command -v $tool >/dev/null 2>&1 || skip "$tool not found"
 done
 
@@ -270,6 +269,31 @@ if redrawn R-long-notes "$tmp/long-notes.yaml"; then
     if [ -z "$got" ]; then ok "R-long-notes: page $pg drawn"
     else fail "R-long-notes: page $pg:$got"
     fi
+  done
+fi
+
+# The prose's emphasis (OvaMarkup): set in its faces, NSBI among them,
+# its markers gone, from the fields and the continuation pages alike;
+# the asterisks that aren't markup, and the names', kept.
+if redrawn R-edge-sheet-emphasis "$data/edge-sheet-emphasis.yaml"; then
+  check_sheet R-edge-sheet-emphasis
+  if pdffonts "$tmp/R-edge-sheet-emphasis.pdf" 2>/dev/null | grep -q 'NotoSans-BoldItalic.* yes  *yes'; then
+    ok "R-edge-sheet-emphasis: bold italic embedded"
+  else
+    fail "R-edge-sheet-emphasis: no embedded bold italic" "$(pdffonts "$tmp/R-edge-sheet-emphasis.pdf" 2>&1)"
+  fi
+  t=$(text "$tmp/R-edge-sheet-emphasis.pdf")
+  for s in "*quick*" "**strong**" "***very***" "*A span" "**The other notes" \
+           "word here.**" "***Combat notes" "the end.***" "*emphasis*" "*very*" "**twice**" \
+           "*in part*" "**bold**" "*test*" "**Club**" "*Rival*"; do
+    expect_not "R-edge-sheet-emphasis: no \"$s\"" "$t" "$s"
+  done
+  for s in "She is quick, strong and very lucky" "The other notes are one long bold span" \
+           "Combat notes in bold italic" "5 * 3, **two ***, ****four****" "an * inside," \
+           "one *escaped*" "backslash \\before a span" "\\n left alone" "one *unclosed." "An *open span" "paragraph break* ends." \
+           "Edge *Emphasis* Character" "Strike *Hard*" "Ability *One*: a note with emphasis" \
+           "A \\*Player\\*"; do
+    expect "R-edge-sheet-emphasis: \"$s\"" "$t" "$s"
   done
 fi
 

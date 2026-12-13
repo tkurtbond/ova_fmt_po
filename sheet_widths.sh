@@ -23,7 +23,7 @@ if [ "${1-}" = -O ]; then lang=oberon; shift; fi
 [ $# -eq 1 ] || { echo "usage: $prog [-O] FONTDIR" >&2; exit 2; }
 fontdir=$1
 
-faces="NSR NSI NSLI NSB NSCSB"
+faces="NSR NSI NSLI NSB NSCSB NSBI"
 # Beyond ASCII 32..126 and Latin-1 160..255: the minus sign, dashes,
 # quotes, ellipsis, trade mark, bullet, and the macron vowels of
 # romanized Japanese names.
@@ -77,8 +77,8 @@ if [ $lang = ada ]; then
 
 package Ova_Fmt.Sheet_Widths is
 
-   --  NSR, NSI, NSLI, NSB, NSCSB to groff.
-   type Face is (Regular, Italic, Light_Italic, Bold, Condensed_Semibold);
+   --  NSR, NSI, NSLI, NSB, NSCSB, NSBI to groff.
+   type Face is (Regular, Italic, Light_Italic, Bold, Condensed_Semibold, Bold_Italic);
 
    --  The characters measured: ASCII 32 .. 126, Latin-1 160 .. 255,
    --  then Extras, in that order.
@@ -102,11 +102,11 @@ EOF
   for f in $faces; do
     i=$((i + 1))
     case $f in NSR) face=Regular;; NSI) face=Italic;; NSLI) face=Light_Italic;;
-               NSB) face=Bold;; NSCSB) face=Condensed_Semibold;; esac
+               NSB) face=Bold;; NSCSB) face=Condensed_Semibold;; NSBI) face=Bold_Italic;; esac
     printf '     %s%s =>\n' "$([ $i = 1 ] && echo '(' || echo ' ')" "$face"
     indent='         '
     list $(widths "$f") | sed '1s/^         /        (/'
-    printf '        )%s\n' "$([ $i = 5 ] && echo ');' || echo ',')"
+    printf '        )%s\n' "$([ $i = $(echo $faces | wc -w) ] && echo ');' || echo ',')"
   done
   echo
   echo 'end Ova_Fmt.Sheet_Widths;'
@@ -121,9 +121,10 @@ MODULE OvaSheetWidths; (* the widths of the characters -S measures *)
    string literal holds at most 255 characters. *)
 
 CONST
-  (* The faces: NSR, NSI, NSLI, NSB, NSCSB to groff. *)
+  (* The faces: NSR, NSI, NSLI, NSB, NSCSB, NSBI to groff. *)
   Regular* = 0; Italic* = 1; LightItalic* = 2; Bold* = 3; CondensedSemibold* = 4;
-  Faces* = 5;
+  BoldItalic* = 5;
+  Faces* = 6;
 
   (* The characters measured: ASCII 32 .. 126, Latin-1 160 .. 255,
      then extras, in that order. *)

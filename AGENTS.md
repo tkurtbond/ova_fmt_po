@@ -15,7 +15,9 @@ official character sheet as PDF"). With `-R` (`OvaSheetDraw`), that
 troff draws the sheet's frames itself, and needs no sheet under it
 (PLAN.md, "Redrawing the sheet"); with `-C` as well, page 1 is one
 column beside an Attacks & Combat Stats box, as the rulebook's NPCs
-are (PLAN.md, "One column").
+are (PLAN.md, "One column"). `-S` sets the prose's emphasis
+(`*italic*`, `**bold**`, `***bold italic***`) in its faces, and `-X`
+drops the markers (`OvaMarkup`; PLAN.md, "Emphasis in `-S` and `-X`").
 
 It is a port of the Ada `ova_fmt` (`~/Repos/RPG/Tools/ova_fmt`); see
 PLAN.md for the port, and the Ada repo's `PLAN.md` for the design of

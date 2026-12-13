@@ -31,6 +31,7 @@ BEGIN
   | OvaSheetWidths.LightItalic: COPY("NSLI", name)
   | OvaSheetWidths.Bold: COPY("NSB", name)
   | OvaSheetWidths.CondensedSemibold: COPY("NSCSB", name)
+  | OvaSheetWidths.BoldItalic: COPY("NSBI", name)
   END
 END Name;
 

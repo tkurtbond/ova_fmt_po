@@ -20,7 +20,7 @@ MODULE OvaSheet; (* -S/--sheet: the official character sheet's values as troff *
    Indexes into text are from 0, so a cut (the Ada index of the last
    byte placed) is a count of bytes here. *)
 
-IMPORT OvaCommon, OvaConfig, OvaEntities, OvaOut, OvaSheetDraw, OvaSheetFonts, OvaSheetMap, OvaSheetWidths, OvaText, Ropes;
+IMPORT OvaCommon, OvaConfig, OvaEntities, OvaMarkup, OvaOut, OvaSheetDraw, OvaSheetFonts, OvaSheetMap, OvaSheetWidths, OvaText, Ropes;
 
 CONST
   LF = 0AX;
@@ -86,8 +86,9 @@ TYPE
   (* A face, a size in tenths of a point, and whether it is the sheet's
      dark red.  The rulebook's emphasis, in Noto Sans (PLAN.md, "Fonts
      and type styles"); small caps are faked with upper case a size
-     down. *)
-  Look = RECORD face, size: INTEGER; red: BOOLEAN END;
+     down.  hidden is a byte of markup (OvaMarkup), which takes no room
+     and isn't set. *)
+  Look = RECORD face, size: INTEGER; red, hidden: BOOLEAN END;
 
   Chars = POINTER TO ARRAY OF CHAR;
   Looks = POINTER TO ARRAY OF Look;
@@ -172,11 +173,11 @@ BEGIN
 END Max;
 
 PROCEDURE SetLook(VAR l: Look; face, size: INTEGER);
-BEGIN l.face := face; l.size := size; l.red := FALSE
+BEGIN l.face := face; l.size := size; l.red := FALSE; l.hidden := FALSE
 END SetLook;
 
 PROCEDURE SameLook(a, b: Look): BOOLEAN;
-BEGIN RETURN (a.face = b.face) & (a.size = b.size) & (a.red = b.red)
+BEGIN RETURN (a.face = b.face) & (a.size = b.size) & (a.red = b.red) & (a.hidden = b.hidden)
 END SameLook;
 
 (* ---- Output ---- *)
@@ -265,8 +266,37 @@ PROCEDURE Plain(r: Rope; l: Look): Styled;
 BEGIN s := NewStyled(); AddRope(s, r, l, FALSE); RETURN s
 END Plain;
 
+(* Emphasis e's face.  The blocks it is read in are all in Regular. *)
+PROCEDURE FaceOf(e: INTEGER): INTEGER;
+BEGIN
+  IF e = OvaMarkup.Italic THEN RETURN OvaSheetWidths.Italic
+  ELSIF e = OvaMarkup.Bold THEN RETURN OvaSheetWidths.Bold
+  ELSE RETURN OvaSheetWidths.BoldItalic
+  END
+END FaceOf;
+
+(* s, Plain's text, read as markup (the Ada Marked): its emphasis in
+   FaceOf's faces, its markers hidden.  Returns the marks. *)
+PROCEDURE Mark(s: Styled): OvaMarkup.MarkArray;
+  VAR m: OvaMarkup.MarkArray; i: INTEGER;
+BEGIN
+  m := OvaMarkup.Marks(s.t^, s.n);
+  FOR i := 0 TO s.n - 1 DO
+    IF m[i] = OvaMarkup.Hidden THEN s.looks[i].hidden := TRUE
+    ELSIF m[i] # OvaMarkup.Plain THEN s.looks[i].face := FaceOf(m[i])
+    END
+  END;
+  RETURN m
+END Mark;
+
+PROCEDURE Marked(r: Rope; l: Look): Styled;
+  VAR s: Styled; m: OvaMarkup.MarkArray;
+BEGIN s := Plain(r, l); m := Mark(s); RETURN s
+END Marked;
+
 (* The width of s's bytes first .. last, in ten-thousandths of a point,
-   up to MaxWidth: a run of one look at a time. *)
+   up to MaxWidth: a run of one look at a time, the hidden ones taking
+   no room. *)
 PROCEDURE Width(s: Styled; first, last: INTEGER): INTEGER;
   VAR w, i, j: INTEGER;
 BEGIN
@@ -274,8 +304,10 @@ BEGIN
   WHILE i <= last DO
     j := i;
     WHILE (j < last) & SameLook(s.looks[j + 1], s.looks[i]) DO INC(j) END;
-    w := w + OvaSheetFonts.TextWidth(s.t^, i, j + 1, s.looks[i].face) * s.looks[i].size;
-    IF w > MaxWidth THEN w := MaxWidth END;
+    IF ~s.looks[i].hidden THEN
+      w := w + OvaSheetFonts.TextWidth(s.t^, i, j + 1, s.looks[i].face) * s.looks[i].size;
+      IF w > MaxWidth THEN w := MaxWidth END
+    END;
     i := j + 1
   END;
   RETURN w
@@ -335,23 +367,26 @@ BEGIN
   cut := s.n
 END Break;
 
-(* s's bytes first .. last as troff: each change of look an escape.  It
-   starts with an escape, so it can't be read as a request. *)
+(* s's bytes first .. last as troff, but for the hidden ones: each
+   change of look an escape.  It starts with an escape, so it can't be
+   read as a request. *)
 PROCEDURE Troff(s: Styled; first, last: INTEGER);
-  VAR i: INTEGER; red: BOOLEAN; l: Look; name: ARRAY 8 OF CHAR;
+  VAR i, prev: INTEGER; red: BOOLEAN; l: Look; name: ARRAY 8 OF CHAR;
 BEGIN
-  red := FALSE;
+  red := FALSE; prev := -1;   (* the last byte written *)
   FOR i := first TO last DO
-    IF (i = first) OR ~SameLook(s.looks[i], s.looks[i - 1]) THEN
-      l := s.looks[i];
-      IF l.red # red THEN
-        IF l.red THEN OvaOut.String("\m[ovared]") ELSE OvaOut.String("\m[default]") END;
-        red := l.red
+    IF ~s.looks[i].hidden THEN
+      IF (prev < 0) OR ~SameLook(s.looks[i], s.looks[prev]) THEN
+        l := s.looks[i];
+        IF l.red # red THEN
+          IF l.red THEN OvaOut.String("\m[ovared]") ELSE OvaOut.String("\m[default]") END;
+          red := l.red
+        END;
+        OvaSheetFonts.Name(l.face, name);
+        OvaOut.String("\f["); OvaOut.String(name); OvaOut.String("]\s["); SizeImg(l.size); OvaOut.Char("]")
       END;
-      OvaSheetFonts.Name(l.face, name);
-      OvaOut.String("\f["); OvaOut.String(name); OvaOut.String("]\s["); SizeImg(l.size); OvaOut.Char("]")
-    END;
-    Escape(s.t[i])
+      Escape(s.t[i]); prev := i
+    END
   END;
   IF red THEN OvaOut.String("\m[default]") END
 END Troff;
@@ -379,7 +414,7 @@ PROCEDURE PutLineIn(text: Rope; f, size, floor: INTEGER; r: Rect; centred, red, 
 BEGIN
   IF Ropes.Length(text) = 0 THEN RETURN TRUE END;
   inner := r.w - 2 * Pad;
-  l.face := f; l.size := size; l.red := red;
+  SetLook(l, f, size); l.red := red;
   st := Plain(text, l);
   s := size;
   WHILE (s > floor) & (OvaSheetFonts.TextWidth(st.t^, 0, st.n, f) * s > inner * 100) DO
@@ -406,24 +441,30 @@ PROCEDURE BlockLines(r: Rect; l: Look; leading: INTEGER): INTEGER;
 BEGIN RETURN Max(1, (r.h - 2 * Pad - Cap(l.size)) DIV leading + 1)
 END BlockLines;
 
-(* text split into what fits r at l and leading and the rest, r taking
-   at least one word. *)
+(* text, markup, split into what fits r at l and leading and the rest, r
+   taking at least one word.  Cut inside a span of emphasis, each part
+   has its own markers, so that each is markup that reads as the whole
+   did. *)
 PROCEDURE FitBlock(text: Rope; l: Look; r: Rect; leading: INTEGER; VAR fitted, rest: Rope);
-  VAR ls: Lines; cut: INTEGER; st: Styled;
+  VAR ls: Lines; cut: INTEGER; st: Styled; m: OvaMarkup.MarkArray;
 BEGIN
-  ls.first := NIL; st := Plain(text, l);
+  ls.first := NIL; st := Plain(text, l); m := Mark(st);
   Break(st, r.w - 2 * Pad, r.w - 2 * Pad, BlockLines(r, l, leading), ls, cut);
   IF (cut = 0) & (ls.n > 0) THEN cut := ls.last[0] + 1 END;
   (* From st, whose dashes are no longer the text's "--". *)
   fitted := OvaText.Trim(Ropes.FromSubchars(st.t^, 0, cut));
-  rest := OvaText.Trim(Ropes.FromSubchars(st.t^, cut, st.n - cut))
+  rest := OvaText.Trim(Ropes.FromSubchars(st.t^, cut, st.n - cut));
+  IF (cut < st.n) & (m[cut] >= OvaMarkup.Italic) THEN
+    fitted := Ropes.Cat(fitted, OvaMarkup.Marker(m[cut]));
+    rest := Ropes.Cat(OvaMarkup.Marker(m[cut]), rest)
+  END
 END FitBlock;
 
-(* text in r, top-aligned, a line at a time. *)
+(* text, markup, in r, top-aligned, a line at a time. *)
 PROCEDURE PutBlock(text: Rope; l: Look; r: Rect; leading: INTEGER);
   VAR st: Styled; ls: Lines; cut, y, i: INTEGER;
 BEGIN
-  st := Plain(text, l); ls.first := NIL;
+  st := Marked(text, l); ls.first := NIL;
   y := Top(r) + Pad + Cap(l.size);
   Break(st, r.w - 2 * Pad, r.w - 2 * Pad, 0, ls, cut);
   FOR i := 0 TO ls.n - 1 DO
@@ -571,9 +612,9 @@ BEGIN
     PutIn(a.dx, OvaSheetWidths.CondensedSemibold, 160, 80, rects.dx[n], TRUE);
     PutIn(a.endurance, OvaSheetWidths.CondensedSemibold, 160, 80, rects.end[n], TRUE);
     IF a.hasDescription OR clipped OR ~nameFits THEN
-      entry := a.name;
+      entry := OvaMarkup.Literal(a.name);
       IF clipped THEN
-        entry := Ropes.Cat(entry, Ropes.Enclose(a.clause, " (", ")"))
+        entry := Ropes.Cat(entry, Ropes.Enclose(OvaMarkup.Literal(a.clause), " (", ")"))
       END;
       IF a.hasDescription THEN
         OvaText.Add(entry, ": "); entry := Ropes.Cat(entry, OvaCommon.Reflow(a.description))
@@ -599,12 +640,12 @@ BEGIN
   END;
   IF ~PutLineIn(p.title, OvaSheetWidths.Regular, 120, 80, characterName, FALSE, FALSE, FALSE)
      & (Ropes.Length(parts.name) = 0) THEN
-    parts.name := p.title
+    parts.name := OvaMarkup.Literal(p.title)
   END;
   IF p.hasPlayer
      & ~PutLineIn(p.player, OvaSheetWidths.Regular, 120, 80, playerName, FALSE, FALSE, FALSE)
      & (Ropes.Length(parts.player) = 0) THEN
-    parts.player := p.player
+    parts.player := OvaMarkup.Literal(p.player)
   END;
   PutRows(parts, p.abilities, AbilityDiceX, AbilityNameX, 1, k);
   IF ~one THEN
@@ -624,7 +665,7 @@ BEGIN
     END
   END;
   notes := NIL;
-  IF (Ropes.Length(p.npcType) > 0) & ~typePlaced THEN OvaText.Add(notes, "NPC Type: "); notes := Ropes.Cat(notes, p.npcType) END;
+  IF (Ropes.Length(p.npcType) > 0) & ~typePlaced THEN OvaText.Add(notes, "NPC Type: "); notes := Ropes.Cat(notes, OvaMarkup.Literal(p.npcType)) END;
   IF p.hasCombatNotes THEN AddTo(notes, OvaCommon.Reflow(p.combatNotes)) END;
   IF Ropes.Length(notes) > 0 THEN
     IF one THEN
@@ -690,6 +731,30 @@ BEGIN
   OvaOut.String("\&"); PutRun(r, from, to); OvaOut.Ln
 END PutText;
 
+(* r, markup, as troff text, for groff to fill (the Ada Marked_Troff):
+   escaped, each "--" an em dash, and each change of emphasis a change
+   of face, from and back to the paragraph's NSR, without the size
+   escapes Troff writes, so that text without emphasis is as PutRun
+   writes it.  close: back in NSR at the end. *)
+PROCEDURE MarkedTroff(r: Rope; close: BOOLEAN);
+  VAR st: Styled; m: OvaMarkup.MarkArray; i, cur, face: INTEGER; name: ARRAY 8 OF CHAR;
+BEGIN
+  st := Plain(r, proseLook); m := OvaMarkup.Marks(st.t^, st.n);
+  cur := OvaMarkup.Plain;
+  FOR i := 0 TO st.n - 1 DO
+    IF m[i] # OvaMarkup.Hidden THEN
+      IF m[i] # cur THEN
+        IF m[i] = OvaMarkup.Plain THEN face := OvaSheetWidths.Regular ELSE face := FaceOf(m[i]) END;
+        OvaSheetFonts.Name(face, name);
+        OvaOut.String("\f["); OvaOut.String(name); OvaOut.Char("]");
+        cur := m[i]
+      END;
+      Escape(st.t[i])
+    END
+  END;
+  IF close & (cur # OvaMarkup.Plain) THEN OvaOut.String("\f[NSR]") END
+END MarkedTroff;
+
 (* Whether e has a fluff: field to write. *)
 PROCEDURE HasFluffField(e: OvaEntities.Entity): BOOLEAN;
   VAR i: INTEGER;
@@ -705,9 +770,11 @@ END HasFluffField;
 (* e's fluff: block as one paragraph (the Ada Fluff_Line): the
    comma-joined line every other format writes (OvaCommon.FluffLine),
    each label in Bold, as theirs are, and each value reflowed onto one
-   line, since the paragraph is one line; the last ends in a period. *)
+   line, since the paragraph is one line, and markup, back in NSR at its
+   end.  Whether the line ends in a period is the last value's as a
+   reader sees it, as OvaCommon.EndWithPeriod would decide it. *)
 PROCEDURE PutFluff(e: OvaEntities.Entity);
-  VAR t: Rope; i, last: INTEGER; first: BOOLEAN;
+  VAR t, seen: Rope; i, last: INTEGER; first: BOOLEAN;
 BEGIN
   last := OvaEntities.NFluff - 1;
   WHILE ~e.hasFluffField[last] DO DEC(last) END;
@@ -722,10 +789,11 @@ BEGIN
       OvaOut.String("\f[NSR] ");
       t := OvaCommon.Reflow(e.fluff[i]);
       t := OvaCommon.AllOneLine(t);
-      IF i = last THEN t := OvaCommon.EndWithPeriod(t) END;
-      PutRun(t, 0, SHORT(Ropes.Length(t)))
+      MarkedTroff(t, TRUE);
+      seen := OvaMarkup.Strip(t)
     END
   END;
+  IF ~Ropes.Equal(OvaCommon.EndWithPeriod(seen), seen) THEN OvaOut.Char(".") END;
   OvaOut.Ln
 END PutFluff;
 
@@ -742,7 +810,9 @@ BEGIN
     WHILE from < n DO
       to := SHORT(Ropes.IndexChar(c, LF, from));
       IF to < 0 THEN to := n END;
-      IF to > from THEN Line(".PP"); PutText(c, from, to) END;
+      IF to > from THEN
+        Line(".PP"); OvaOut.String("\&"); MarkedTroff(Ropes.Substring(c, from, to - from), FALSE); OvaOut.Ln
+      END;
       from := to + 1
     END
   END;

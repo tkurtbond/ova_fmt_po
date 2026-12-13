@@ -1,0 +1,183 @@
+.\" ova_fmt -S: the OVA character sheet's values, to be typeset
+.\" with groff -k -Tpdf and laid over the blank sheet (ova_sheet.sh).
+.pl 595.276p
+.po 0
+.nh
+.ad l
+.defcolor ovared rgb 0.47 0.11 0.13
+.nr started 0
+.nr cont 0
+.de L
+.sp |\\$1p-1p
+.in \\$2p
+..
+.de HD
+.if \\n[cont] 'sp |36p
+..
+.wh 0 HD
+.de FT
+'bp
+..
+.de SP
+.ch FT
+.nr cont 0
+.if \\n[started] .bp
+.nr started 1
+.nf
+.vs 1p
+.tm ova-sheet-page \\n% \\$1
+..
+.de CP
+.nr cont 1
+.if \\n[started] .bp
+.nr started 1
+.wh -40p FT
+.fi
+.in 36p
+.ll 383.528p
+.vs 11p
+..
+.de PT
+.if d ova-portrait-\\$1 \\X'pdf: pdfpic \\*[ova-portrait-\\$1] -L \\$2p \\$3p'
+..
+.de SH
+.sp 8p
+.ne 4v
+.ft NSB
+.ps 10
+..
+.de PP
+.br
+.ft NSR
+.ps 9
+.sp 3p
+..
+.SP p1
+.L 47.88 148.50
+\f[NSR]\s[8]Edge *Emphasis* Character With
+.L 47.88 284.10
+\f[NSR]\s[8]A \e*Player\e* Whose **Name** Is
+.L 116.70 39.47
+\f[NSR]\s[8]+2
+.L 116.70 59.20
+\f[NSI]\s[8]Ability *One*
+.L 116.70 220.66
+\f[NSR]\s[8]−1
+.L 116.70 240.30
+\f[NSI]\s[8]Weakness
+.L 382.63 145.30
+\m[ovared]\f[NSB]\s[8]Strike *Hard*\m[default]
+.L 405.04 295.11
+\f[NSCSB]\s[16]3
+.L 405.04 328.61
+\f[NSCSB]\s[16]2
+.L 405.04 362.36
+\f[NSCSB]\s[16]0
+.L 395.77 34.10
+\f[NSR]\s[7]NPC Type: Heroic
+.L 404.27 34.10
+\f[NSBI]\s[7]Combat notes in bold italic,
+.L 412.77 34.10
+\f[NSBI]\s[7]long enough to fill the box
+.L 421.27 34.10
+\f[NSBI]\s[7]and go on past it, so that the
+.L 429.77 34.10
+\f[NSBI]\s[7]cut falls inside the span and
+.L 438.27 34.10
+\f[NSBI]\s[7]the continued notes open it
+.L 446.77 34.10
+\f[NSBI]\s[7]again. More words, more
+.L 455.27 34.10
+\f[NSBI]\s[7]words, more words, more
+.L 463.77 34.10
+\f[NSBI]\s[7]words, more words, more
+.L 472.27 34.10
+\f[NSBI]\s[7]words, more words, more
+.L 480.77 34.10
+\f[NSBI]\s[7]words, more words, more
+.L 489.27 34.10
+\f[NSBI]\s[7]words, more words, more
+.L 497.77 34.10
+\f[NSBI]\s[7]words, more words, more
+.L 506.27 34.10
+\f[NSBI]\s[7]words, more words, more
+.L 514.77 34.10
+\f[NSBI]\s[7]words, more words, more
+.L 523.27 34.10
+\f[NSBI]\s[7]words, more words, more
+.L 531.77 34.10
+\f[NSBI]\s[7]words, more words, more
+.L 540.27 34.10
+\f[NSBI]\s[7]words, more words, more
+.L 564.95 168.12
+\f[NSCSB]\s[18]3
+.L 564.95 225.35
+\f[NSCSB]\s[18]40
+.L 564.95 294.85
+\f[NSCSB]\s[18]40
+.SP p2
+.L 47.69 38.70
+\f[NSR]\s[8]She is \f[NSI]\s[8]quick\f[NSR]\s[8], \f[NSB]\s[8]strong\f[NSR]\s[8] and \f[NSBI]\s[8]very\f[NSR]\s[8] lucky — \f[NSI]\s[8]"so far"\f[NSR]\s[8], she
+.L 57.69 38.70
+\f[NSR]\s[8]says. Asterisks that are only text: 5 * 3, **two ***,
+.L 67.69 38.70
+\f[NSR]\s[8]****four****, a span with \f[NSI]\s[8]an * inside\f[NSR]\s[8], one
+.L 77.69 38.70
+\f[NSR]\s[8]*escaped*, a backslash \e\f[NSI]\s[8]before\f[NSR]\s[8] a span, \en left alone,
+.L 87.69 38.70
+\f[NSR]\s[8]and one *unclosed.
+.L 97.69 38.70
+\f[NSR]\s[8]An *open span
+.L 107.69 38.70
+\f[NSR]\s[8]that a paragraph break* ends.
+.L 367.69 37.70
+\f[NSI]\s[8]A span long enough that it has to be broken
+.L 377.69 37.70
+\f[NSI]\s[8]across the lines of the field, which is narrow,
+.L 387.69 37.70
+\f[NSI]\s[8]so that each line has its own face escape.
+.L 367.69 217.40
+\f[NSR]\s[8]Calm.
+.L 542.79 37.70
+\f[NSB]\s[8]The other notes are one long bold span, long enough that the field can't hold it all, so
+.L 552.79 37.70
+\f[NSB]\s[8]that it is cut between the field and the continuation pages, and each part has to
+.L 562.79 37.70
+\f[NSB]\s[8]have markers of its own for the rest of it to stay bold where it is set on the later
+.CP
+.SH
+\&Edge *Emphasis* Character With A Name Too Long For The Field: Other Notes (continued)
+.PP
+\&\f[NSB]page, which it should be, all of it, until the very last word here.
+.SH
+\&Edge *Emphasis* Character With A Name Too Long For The Field: Name
+.PP
+\&Edge *Emphasis* Character With A Name Too Long For The Field
+.SH
+\&Edge *Emphasis* Character With A Name Too Long For The Field: Player Name
+.PP
+\&A \e*Player\e* Whose **Name** Is Also Too Long For Its Field
+.SH
+\&Edge *Emphasis* Character With A Name Too Long For The Field: Ability Notes
+.PP
+\&Ability *One*: a note with \f[NSI]emphasis\f[NSR] in it
+.SH
+\&Edge *Emphasis* Character With A Name Too Long For The Field: Attacks
+.PP
+\&Strike *Hard*: hits \f[NSI]very\f[NSR] hard, \f[NSB]twice
+.SH
+\&Edge *Emphasis* Character With A Name Too Long For The Field: Combat Notes (continued)
+.PP
+\&\f[NSBI]words, more words, more words, more words, more words, more words, more words, more words, more words, more words, more words, more words, the end.
+.SH
+\&Edge *Emphasis* Character With A Name Too Long For The Field: A *Note*
+.PP
+\&The note's text, \f[NSI]in part\f[NSR] italic.
+.SH
+\&Edge *Emphasis* Character With A Name Too Long For The Field: Character Hooks
+.PP
+\&Hooks with \f[NSB]bold\f[NSR].
+.SH
+\&Edge *Emphasis* Character With A Name Too Long For The Field: Fluff
+.PP
+\&\f[NSB]Concept:\f[NSR] A \f[NSI]test\f[NSR] of emphasis, \f[NSB]Allies:\f[NSR] the \f[NSB]Club\f[NSR], \f[NSB]Enemies:\f[NSR] the \f[NSI]Rival\f[NSR].

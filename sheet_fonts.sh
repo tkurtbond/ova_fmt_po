@@ -58,7 +58,7 @@ fi
 mkdir -p "$out"
 : >"$out/download.new"
 # groff name, then the face's file name after "NotoSans-".
-for face in NSR:Regular NSI:Italic NSLI:LightItalic NSB:Bold NSCSB:CondensedSemiBold NSXCB:ExtraCondensedBold; do
+for face in NSR:Regular NSI:Italic NSLI:LightItalic NSB:Bold NSBI:BoldItalic NSCSB:CondensedSemiBold NSXCB:ExtraCondensedBold; do
   name=${face%%:*} file=NotoSans-${face#*:}
   ttf=$noto/$file.ttf
   [ -f "$ttf" ] || { echo "$prog: $ttf not found" >&2; exit 1; }
