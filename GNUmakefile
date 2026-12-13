@@ -64,7 +64,7 @@ ifneq ($(if $(MAKECMDGOALS),$(filter-out clean testclean uninstall golden print-
 $(foreach l,$(SHAREDLIBS),$(if $(wildcard $(POCLIBDIR)/*/OC/$(l).library),,$(error the $(l) library is not in $(POCLIBDIR); $(if $(filter polibfyaml pounicode,$(l)),run make install in ~/Repos/Oberon/$(l),run make -f pocGNUmakefile install in ~/Repos/Oberon/$(if $(filter ropes%,$(l)),Ropes,ArgParser)))))
 endif
 
-.PHONY: all test golden valgrind rst pdf gemtext markdown html groff hmm inline form sheet redraw onecol fonts widths install uninstall clean testclean
+.PHONY: all test golden valgrind rst pdf gemtext markdown html groff hmm inline form sheet redraw onecol samples fonts widths install uninstall clean testclean
 .NOTPARALLEL:
 
 all: $(PROGRAM)
@@ -176,6 +176,32 @@ REDRAW_OUTPUT     := $(BASES:%=$(BUILD)/%.redraw.pdf)
 # -C/--one-column; PLAN.md, "One column").
 ONECOL_OUTPUT     := $(BASES:%=$(BUILD)/%.onecol.pdf)
 
+# The rulebook's samples, each group as one PDF in each of the three
+# sheet layouts: build/sample-pcs.sheet.pdf, .redraw.pdf, .onecol.pdf,
+# and the same for sample-npcs and sample-npc-fragments.  The groups
+# are the Ada repo's test-data/sample-pcs/, sample-npcs/ and
+# sample-npc-fragments/<subsection>/ (in that order), whose files are
+# this repo's capitalized fixtures.
+SAMPLE_PCS := Ai Auren Braun Cora Daisuke Fukiko Karis Miho Natsuki Raine Shou Yuu
+SAMPLE_NPCS := Acacia Ancel Dr-Tomori Jiro Nazo Saspar Shadowman Zurkrieg
+SAMPLE_FRAGMENTS := \
+  Ebullient-Club-President Shady-Teacher Snobbish-Upperclassman Weird-Exchange-Student \
+  Dragon Goblin Magical-Fairies Oni \
+  Cat-Burglar GPL-Agents Sentry-Bots Spider-Tank \
+  Venomous-Killer Wild-Beast \
+  Ghosts Ninja Zombies \
+  Beat-Cop Shinto-Priest Weathered-Salaryman \
+  Indebted-Yakuza Thugs
+SAMPLE_PCS_FILES       := $(SAMPLE_PCS:%=test/data/%.yaml)
+SAMPLE_NPCS_FILES      := $(SAMPLE_NPCS:%=test/data/%.yaml)
+SAMPLE_FRAGMENTS_FILES := $(SAMPLE_FRAGMENTS:%=test/data/%.yaml)
+# The flags for each layout, by the stem of the .tr rules below.
+SAMPLE_FLAGS_sheet  := -S
+SAMPLE_FLAGS_redraw := -S -R
+SAMPLE_FLAGS_onecol := -S -R -C
+SAMPLES_OUTPUT := $(foreach g,sample-pcs sample-npcs sample-npc-fragments,\
+  $(foreach l,sheet redraw onecol,$(BUILD)/$(g).$(l).pdf))
+
 rst: $(TERSE_OUTPUT)
 pdf: rst $(PDF_OUTPUT)
 gemtext: $(GEMTEXT_OUTPUT)
@@ -188,6 +214,7 @@ form: $(FORM_OUTPUT)
 sheet: fonts $(SHEET_OUTPUT)
 redraw: fonts $(REDRAW_OUTPUT)
 onecol: fonts $(ONECOL_OUTPUT)
+samples: fonts $(SAMPLES_OUTPUT)
 
 fonts: $(SHEET_FONTS)/devpdf/download
 
@@ -241,6 +268,15 @@ $(BUILD)/%.onecol.tr: test/data/%.yaml $(PROGRAM) | $(BUILD)
 	./$(PROGRAM) -S -R -C $< >$@
 $(BUILD)/%.onecol.pdf: $(BUILD)/%.onecol.tr ova_sheet.sh $(SHEET_FONTS)/devpdf/download
 	./ova_sheet.sh -F $(SHEET_FONTS) -o $@ $<
+# A group's .tr; the .pdf rules above make the PDFs from it.  These
+# stems (sheet, redraw, onecol) are shorter than the stems of the
+# per-fixture .tr rules, so make prefers these.
+$(BUILD)/sample-pcs.%.tr: $(SAMPLE_PCS_FILES) $(PROGRAM) | $(BUILD)
+	./$(PROGRAM) $(SAMPLE_FLAGS_$*) $(SAMPLE_PCS_FILES) >$@
+$(BUILD)/sample-npcs.%.tr: $(SAMPLE_NPCS_FILES) $(PROGRAM) | $(BUILD)
+	./$(PROGRAM) $(SAMPLE_FLAGS_$*) $(SAMPLE_NPCS_FILES) >$@
+$(BUILD)/sample-npc-fragments.%.tr: $(SAMPLE_FRAGMENTS_FILES) $(PROGRAM) | $(BUILD)
+	./$(PROGRAM) $(SAMPLE_FLAGS_$*) $(SAMPLE_FRAGMENTS_FILES) >$@
 
 #MS_COLUMNS = -V twocolumns
 $(BUILD)/%.rst.ms.pdf: $(BUILD)/%.gen.rst
@@ -252,7 +288,8 @@ $(BUILD)/%.md.ms.pdf: $(BUILD)/%.md
   $(BUILD)/%.md.ms.pdf $(BUILD)/%.html.gen.rst $(BUILD)/%.html $(BUILD)/%.hmm $(BUILD)/%.compact.hmm \
   $(BUILD)/%.plain.hmm $(BUILD)/%.groff.gen.rst $(BUILD)/%.groff.pdf $(BUILD)/%.inline.md \
   $(BUILD)/%.fields.json $(BUILD)/%.form.pdf $(BUILD)/%.sheet.tr $(BUILD)/%.sheet.pdf \
-  $(BUILD)/%.redraw.tr $(BUILD)/%.redraw.pdf $(BUILD)/%.onecol.tr $(BUILD)/%.onecol.pdf
+  $(BUILD)/%.redraw.tr $(BUILD)/%.redraw.pdf $(BUILD)/%.onecol.tr $(BUILD)/%.onecol.pdf \
+  $(BUILD)/sample-pcs.%.tr $(BUILD)/sample-npcs.%.tr $(BUILD)/sample-npc-fragments.%.tr
 
 # ---- Installation ----
 #

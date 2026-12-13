@@ -48,7 +48,7 @@ make            # obj/ (poc output) and ./ova_fmt_po
 make test       # unit tests, test/cli.sh, test/golden.sh check, test/sheet.sh
 make golden     # regenerate test/golden/ from the Ada binary
 make valgrind   # the program under valgrind over every fixture and path
-make rst        # build/*.gen.rst; also pdf, gemtext, markdown, html, groff, hmm, inline, form, sheet, redraw, onecol
+make rst        # build/*.gen.rst; also pdf, gemtext, markdown, html, groff, hmm, inline, form, sheet, redraw, onecol, samples
 make install    # ova_fmt_po, ova_form.sh and ova_sheet.sh to $(PREFIX)/bin, default ~/local/bin (DESTDIR for staging)
 make uninstall
 make clean      # rm -rf obj ova_fmt_po build

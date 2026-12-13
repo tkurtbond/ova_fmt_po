@@ -1196,6 +1196,17 @@ Like `ova_form.sh`, it is written in the Ada repo and copied here.
   sheet's path is a make
   variable (`OVA_SHEET`) that defaults to the Reference copy. **The
   sheet itself is not copied into either repo**: it is Dyskami's.
+- `make samples` [done, 2026-12-13]: the rulebook's samples a group to
+  a PDF, in each layout: `build/sample-pcs`, `sample-npcs` and
+  `sample-npc-fragments`, each `.sheet.pdf` (`-S`), `.redraw.pdf`
+  (`-S -R`) and `.onecol.pdf` (`-S -R -C`). The groups are the Ada
+  repo's `test-data/sample-*` directories, listed by name in the
+  makefile from this repo's identical fixtures. Its `.tr` rules'
+  patterns are in `.PRECIOUS` too: make keeps an intermediate only
+  when the pattern of the rule that made it is listed there. The
+  characters' one-column PDF is a page shorter than the others: in two
+  columns Miho's fifth attack goes onto a continuation copy of page 1,
+  and the one-column Attacks & Combat Stats box has room for it.
 - Golden cases fix the program's own output (the JSON field map and
   the troff), from the Ada binary as for every other format. They
   don't fix the PDFs, which depend on the groff and qpdf versions.
