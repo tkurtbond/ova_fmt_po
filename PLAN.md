@@ -1145,7 +1145,9 @@ Ported 2026-11-12, byte for byte: every `-S` golden case passes,
     ova_sheet.sh [-s SHEET] [-F FONTDIR] [-o OUT.pdf] [-k] [FILE.tr]
 
 `-s`, `-o` and `-k` are `ova_form.sh`'s; `-F` is the font directory,
-default `$OVA_SHEET_FONTS`. Steps:
+default `$OVA_SHEET_FONTS`, then, in the copy `make install` installs,
+the directory `make install-fonts` fills ("Installing the sheet's
+fonts"). Steps:
 
 1. Check for qpdf and groff, the sheet, and `FONTDIR/devpdf/NSR`.
 2. Flatten the sheet's empty form (`qpdf --flatten-annotations=all
@@ -1220,7 +1222,14 @@ Like `ova_form.sh`, it is written in the Ada repo and copied here.
   checks and skips the rest. Without the faces (all of them, `NSXCB`
   too) it builds them with `sheet_fonts.sh` if fontforge is there. Its work goes in a
   `mktemp -d` under `TMPDIR`, removed on exit. 177 checks (213 since
-  the emphasis's, 2026-12-13):
+  the emphasis's, 215 since the install's, 2026-12-13):
+  - The install (2026-12-13; "Installing the sheet's fonts"): `make
+    install install-fonts` into a scratch `PREFIX`; the installed
+    `ova_sheet.sh`, with neither `-F` nor `OVA_SHEET_FONTS`, typesets
+    Miho's `-S -R` in Noto Sans, and the repo's copy still says it has
+    no font directory. Each was proved by a planted bug: the script
+    ignoring `default_fonts`, `make install` copying it unchanged, and
+    a default in the repo's copy.
   - `-S -R` (2026-11-12), with no `OVA_SHEET` and a `qpdf` stub first
     on `PATH` that leaves a mark and fails: Fukiko, Karis, Vehicle,
     `edge-sheet-overflow` and `edge-null-name` build without it; the
@@ -1521,6 +1530,33 @@ The YAML's prose is reST or Markdown, and its emphasis came out of
   tools; "Build and tests"), that no marker is left in the text, and that the asterisks
   that aren't markup and the names' are.
 - **No difference from the Ada version.**
+
+## Installing the sheet's fonts [done]
+
+`-S`'s faces were only in `build/font`, which `make clean` removes, and
+nothing installed them, so `ova_sheet.sh` needed `-F` or
+`OVA_SHEET_FONTS` pointing into a source tree. Built in the Ada version
+first (its `PLAN.md`, §9 item 13), then ported; 2026-12-13.
+
+- **Decided by the user** (2026-12-13): a separate `make
+  install-fonts`, so that `make install` still needs no fontforge;
+  `ova_sheet.sh` falls back to the installed faces; the Ada version
+  first.
+- **`make install-fonts`** builds the faces into `SHEET_FONTS` if
+  they aren't there and copies its fifteen files (`FONTFILES`) to
+  `FONTDIR`, default `$(PREFIX)/share/ova_fmt/font`, under `DESTDIR`.
+  `make uninstall-fonts` removes them and the directories it made, if
+  empty. The Ada makefile has the same targets and the same default,
+  so the two install the same files to the same place.
+- **`ova_sheet.sh`** has `default_fonts=`, empty in the repo, and
+  takes `fonts=${OVA_SHEET_FONTS:-$default_fonts}`: an empty
+  `OVA_SHEET_FONTS` now counts as none. `make install` writes
+  `default_fonts='FONTDIR'` into the copy it installs, with sed, and
+  fails if the line wasn't there to change. The repo copies stay the
+  same as the Ada one. The Ada `make install` (gprinstall) installs no
+  scripts, so only this one sets the default.
+- **No difference from the Ada version** in the script; the install
+  of the scripts was already this repo's alone.
 
 ## Open questions
 

@@ -52,7 +52,8 @@ make golden     # regenerate test/golden/ from the Ada binary
 make valgrind   # the program under valgrind over every fixture and path
 make rst        # build/*.gen.rst; also pdf, gemtext, markdown, html, groff, hmm, inline, form, sheet, redraw, onecol, samples
 make install    # ova_fmt_po, ova_form.sh and ova_sheet.sh to $(PREFIX)/bin, default ~/local/bin (DESTDIR for staging)
-make uninstall
+make install-fonts  # -S's faces to $(PREFIX)/share/ova_fmt/font, the installed ova_sheet.sh's default
+make uninstall  # and make uninstall-fonts
 make clean      # rm -rf obj ova_fmt_po build
 make testclean  # rm -rf build
 make print-VAR  # show a makefile variable

@@ -7,7 +7,9 @@
 #   -s SHEET    the blank sheet; default $OVA_SHEET (not needed for
 #               ova_fmt -S -R)
 #   -F FONTDIR  the font directory sheet_fonts.sh built; default
-#               $OVA_SHEET_FONTS
+#               $OVA_SHEET_FONTS, then the directory `make
+#               install-fonts` put them in, if `make install`
+#               installed this script
 #   -o OUT.pdf  the output; default FILE with .tr replaced by .pdf
 #               (needed when the troff comes from standard input)
 #   -k          keep the work directory, for debugging
@@ -35,12 +37,15 @@
 # out, with a warning. See the poc port's PLAN.md, "The sheet script,
 # ova_sheet.sh".
 #
-# The copies in ova_fmt and ova_fmt_po must stay the same.
+# The copies in ova_fmt and ova_fmt_po must stay the same. The
+# installed copy differs only in default_fonts, below, which ova_fmt_po's
+# `make install` sets to where its `make install-fonts` puts the faces.
 
 prog=ova_sheet.sh
 groff=${GROFF:-groff}
 sheet=${OVA_SHEET-}
-fonts=${OVA_SHEET_FONTS-}
+default_fonts=
+fonts=${OVA_SHEET_FONTS:-$default_fonts}
 out=
 keep=false
 
@@ -71,7 +76,7 @@ die() {
 
 command -v "$groff" >/dev/null 2>&1 || die "$groff not found"
 [ -n "$fonts" ] || die "no font directory: give -F FONTDIR or set OVA_SHEET_FONTS"
-[ -f "$fonts/devpdf/NSR" ] || die "$fonts/devpdf has no NSR: build it with sheet_fonts.sh"
+[ -f "$fonts/devpdf/NSR" ] || die "$fonts/devpdf has no NSR: build it with sheet_fonts.sh or make install-fonts"
 if [ -z "$out" ]; then
     [ "$in" != - ] || die "-o OUT.pdf is needed when reading standard input"
     out=${in%.tr}.pdf

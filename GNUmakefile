@@ -64,7 +64,7 @@ ifneq ($(if $(MAKECMDGOALS),$(filter-out clean testclean uninstall golden print-
 $(foreach l,$(SHAREDLIBS),$(if $(wildcard $(POCLIBDIR)/*/OC/$(l).library),,$(error the $(l) library is not in $(POCLIBDIR); $(if $(filter polibfyaml pounicode,$(l)),run make install in ~/Repos/Oberon/$(l),run make -f pocGNUmakefile install in ~/Repos/Oberon/$(if $(filter ropes%,$(l)),Ropes,ArgParser)))))
 endif
 
-.PHONY: all test golden valgrind rst pdf gemtext markdown html groff hmm inline form sheet redraw onecol samples fonts widths install uninstall clean testclean
+.PHONY: all test golden valgrind rst pdf gemtext markdown html groff hmm inline form sheet redraw onecol samples fonts widths install uninstall install-fonts uninstall-fonts clean testclean
 .NOTPARALLEL:
 
 all: $(PROGRAM)
@@ -299,15 +299,37 @@ $(BUILD)/%.md.ms.pdf: $(BUILD)/%.md
 # output, and ova_sheet.sh, which typesets -S's over it.  DESTDIR is prepended, for staging.
 PREFIX ?= $(HOME)/local
 BINDIR ?= $(PREFIX)/bin
+# Where install-fonts puts -S's faces; install writes it into the
+# ova_sheet.sh it installs, as the font directory when neither -F nor
+# OVA_SHEET_FONTS gives one (the Ada PLAN.md, §9 item 13). Without
+# DESTDIR: it is where they are found after staging.
+FONTDIR ?= $(PREFIX)/share/ova_fmt/font
+FONTFILES = NSR NSI NSLI NSB NSBI NSCSB NSXCB download \
+  NotoSans-Regular.pfa NotoSans-Italic.pfa NotoSans-LightItalic.pfa \
+  NotoSans-Bold.pfa NotoSans-BoldItalic.pfa NotoSans-CondensedSemiBold.pfa \
+  NotoSans-ExtraCondensedBold.pfa
 
 install: $(PROGRAM)
 	install -d $(DESTDIR)$(BINDIR)
 	install -m 755 $(PROGRAM) $(DESTDIR)$(BINDIR)/$(PROGRAM)
 	install -m 755 ova_form.sh $(DESTDIR)$(BINDIR)/ova_form.sh
-	install -m 755 ova_sheet.sh $(DESTDIR)$(BINDIR)/ova_sheet.sh
+	sed "s|^default_fonts=\$$|default_fonts='$(FONTDIR)'|" ova_sheet.sh >$(DESTDIR)$(BINDIR)/ova_sheet.sh
+	grep -q "^default_fonts='$(FONTDIR)'\$$" $(DESTDIR)$(BINDIR)/ova_sheet.sh
+	chmod 755 $(DESTDIR)$(BINDIR)/ova_sheet.sh
 
 uninstall:
 	rm -f $(DESTDIR)$(BINDIR)/$(PROGRAM) $(DESTDIR)$(BINDIR)/ova_form.sh $(DESTDIR)$(BINDIR)/ova_sheet.sh
+
+# The faces, built into SHEET_FONTS (with fontforge, if they aren't
+# yet), to FONTDIR. Separate from install, which then needs no
+# fontforge.
+install-fonts: fonts
+	install -d $(DESTDIR)$(FONTDIR)/devpdf
+	install -m 644 $(addprefix $(SHEET_FONTS)/devpdf/,$(FONTFILES)) $(DESTDIR)$(FONTDIR)/devpdf
+
+uninstall-fonts:
+	rm -f $(addprefix $(DESTDIR)$(FONTDIR)/devpdf/,$(FONTFILES))
+	-rmdir $(DESTDIR)$(FONTDIR)/devpdf $(DESTDIR)$(FONTDIR) $(DESTDIR)$(PREFIX)/share/ova_fmt 2>/dev/null
 
 clean: testclean
 	rm -rf $(OBJ) $(PROGRAM)

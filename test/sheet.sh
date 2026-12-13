@@ -297,6 +297,31 @@ if redrawn R-edge-sheet-emphasis "$data/edge-sheet-emphasis.yaml"; then
   done
 fi
 
+# ---- The installed ova_sheet.sh and fonts (the Ada PLAN.md, §9 item 13) ----
+#
+# make install and install-fonts into a scratch PREFIX; the installed
+# script then finds the faces with neither -F nor OVA_SHEET_FONTS, and
+# the repo's copy still wants one.
+prefix=$tmp/prefix
+if ! make -s --no-print-directory install install-fonts PREFIX="$prefix" SHEET_FONTS="$fonts" \
+       >"$tmp/install.log" 2>&1; then
+  fail "install: make install install-fonts" "$(cat "$tmp/install.log")"
+elif "$prog" -S -R "$data/Miho.yaml" >"$tmp/installed.tr" 2>"$tmp/installed.err" &&
+     env -u OVA_SHEET_FONTS -u OVA_SHEET "$prefix/bin/ova_sheet.sh" -o "$tmp/installed.pdf" \
+       "$tmp/installed.tr" 2>>"$tmp/installed.err" &&
+     pdffonts "$tmp/installed.pdf" 2>/dev/null | grep -q 'NotoSans-Regular'; then
+  ok "install: the installed ova_sheet.sh finds the installed faces"
+else
+  fail "install: the installed ova_sheet.sh finds the installed faces" "$(cat "$tmp/installed.err")"
+fi
+if env -u OVA_SHEET_FONTS ./ova_sheet.sh -o "$tmp/repo.pdf" "$tmp/installed.tr" 2>"$tmp/repo.err"; then
+  fail "install: the repo's ova_sheet.sh has no default font directory"
+elif grep -q 'no font directory' "$tmp/repo.err"; then
+  ok "install: the repo's ova_sheet.sh has no default font directory"
+else
+  fail "install: the repo's ova_sheet.sh has no default font directory" "$(cat "$tmp/repo.err")"
+fi
+
 # ---- -S -R -C: page 1 as one column beside an Attacks & Combat Stats box ----
 
 for f in Acacia Miho Karis edge-sheet-overflow edge-sheet-one-column edge-null-name; do

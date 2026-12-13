@@ -90,7 +90,8 @@ make valgrind       # the program under valgrind, over every fixture
 make rst            # build/*.gen.rst; also pdf, gemtext, markdown, html, groff, hmm, inline,
                     # with the Ada GNUmakefile's file names
 make install        # to $(PREFIX)/bin, default ~/local/bin
-make uninstall
+make install-fonts  # -S's faces to $(PREFIX)/share/ova_fmt/font (fontforge, if not yet built)
+make uninstall      # and make uninstall-fonts
 make clean          # everything built; make testclean removes only build/
 ```
 
