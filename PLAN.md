@@ -1558,6 +1558,50 @@ first (its `PLAN.md`, §9 item 13), then ported; 2026-12-13.
 - **No difference from the Ada version** in the script; the install
   of the scripts was already this repo's alone.
 
+## Emphasis inside the italic wrappers [done]
+
+The formats set a tagline, a summary and an attack's description in
+italic by putting `*` around them (`OvaCommon.Italic`), and `-i` its
+ability block, so emphasis inside them nested: `*hits *very* hard*`, which
+neither Markdown nor reST reads as meant, and readers showed stray
+asterisks. Built in the Ada version first (its `PLAN.md`, §9 item 14),
+then ported; 2026-12-13.
+
+- **Decided by the user** (2026-12-13): emphasis inside the wrapper is
+  reversed, the wrapper closed and opened again around it: `*x*`
+  roman, `**x**` bold italic, `***x***` bold. In `-i`'s ability block
+  the abilities' names and details are markup too. Every format that
+  wraps in italic changes, gemtext `-e` and h-m-m included.
+- **`OvaMarkup.InItalic(r, hasBoldItalic)`** (`Ova_Fmt.Markup.In_Italic`)
+  takes `Marks`' marks and writes the text word by word (words split at
+  blanks), closing and opening the run where a word's face changes; a
+  word's face is its first emphasis, reversed, else italic, so faces
+  change only between words (`*Grace*'s` is a roman `Grace's`), where
+  both markups can see the markers. Escapes are kept, and asterisks
+  that are text are escaped (`\*`): pandoc's own Markdown reader
+  otherwise closes the italic at `5 * 3`. reST has no bold italic, so
+  without `hasBoldItalic` (`-t`, `-H`, `-G`) `**x**` stays `**x**`.
+  Text with no emphasis and no asterisk is wrapped as before.
+- **`OvaCommon.Italic`** calls it unless emphasis is off.
+- **Not changed**: `-H`'s raw HTML cells and `-G`'s groff tables set
+  an attack's description in italic themselves (`<em>`, `\fI`), not
+  through `Italic`, and still show its markers as asterisks; nor does
+  `-S` (which sets the names and details as text, "Emphasis in `-S`
+  and `-X`") change.
+- **Tests**: the fixture `edge-wrapped-emphasis.yaml` (a tagline, a
+  summary, abilities and attacks with emphasis and without, escapes,
+  asterisks that are text), in new `wrapped-*` cases (`-M`, `-i`,
+  `-g -e`, `-H`, `-G`) and the `edge-*` ones; `make golden` from the
+  Ada binary changed `edge-sheet-emphasis`'s attack line in `errors`
+  and `errors-m`. The port matched every golden file, and the Ada
+  binary, on every fixture in every format that wraps. `test/cli.sh`
+  reads the fixture's `-M` through pandoc's Markdown and CommonMark,
+  its `-i` through pandoc's Markdown and its reST through docutils
+  (`rst2html`), skipping a reader that isn't installed, and checks the
+  HTML for the expected spans and no asterisk but the text's. All four
+  fail with the old wrapper.
+- **No difference from the Ada version.**
+
 ## Open questions
 
 - ~~**alibfyaml's location in the Ada errors** (found 2026-11-12).~~

@@ -1,0 +1,11 @@
+	Edge Wrapped Emphasis
+		"Patient Grace *is my engine"*
+		*Engineer of the train* Patient Grace *for years, the* Grace's ***only*** *driver,* **ever,** *at 5 \* 3 miles an \*hour\*, which is* slow
+		**Abilities**
+			Ability *Starred* (a *detail* with **bold** in it) +1
+			Plain Ability +2
+		**Combat**
+			**Health:** 40 | **Endurance:** 40 | **Defense:** 2 | **Threat Value (TV):** —
+			**Attacks**
+				**Strike:** Roll **3 dice** | **DX 1** | **Endurance Cost: 0**. *hits* very *hard,* ***twice***
+				**Plain Strike:** Roll **2 dice** | **DX 1** | **Endurance Cost: 0**. *hits plainly*

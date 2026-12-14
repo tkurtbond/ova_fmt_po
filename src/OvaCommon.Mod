@@ -13,7 +13,7 @@ MODULE OvaCommon; (* What the text formats share: terse reST, gemtext, Markdown 
    Ada package's comments explain each choice of layout; the comments
    here only summarize. *)
 
-IMPORT OvaConfig, OvaEntities, OvaOut, OvaText, Ropes;
+IMPORT OvaConfig, OvaEntities, OvaMarkup, OvaOut, OvaText, Ropes;
 
 TYPE
   Rope = Ropes.Rope;
@@ -55,10 +55,14 @@ PROCEDURE BoldStr*(s: ARRAY OF CHAR): Rope;
 BEGIN RETURN Bold(Str(s))
 END BoldStr;
 
+(* r in italic, its own emphasis reversed inside (OvaMarkup.InItalic):
+   bold italic as "***", but in reST, which has none. *)
 PROCEDURE Italic*(r: Rope): Rope;
+  VAR f: INTEGER;
 BEGIN
   IF NoEmphasis() THEN RETURN r END;
-  RETURN Ropes.Enclose(r, "*", "*")
+  f := OvaConfig.format;
+  RETURN OvaMarkup.InItalic(r, (f # OvaConfig.Terse) & (f # OvaConfig.HtmlInRst) & (f # OvaConfig.GroffInRst))
 END Italic;
 
 (* A section label: a "## " heading in gemtext, whatever -e says, bold

@@ -1,0 +1,33 @@
+[
+  [
+    {
+      "pages": [1, 2],
+      "sub": [],
+      "fields": {
+        "Character Name": "Edge Wrapped Emphasis",
+        "Abilities Dice1": "+1",
+        "Ability 1": "Ability *Starred* (a *detail* with **bold** in it)",
+        "Abilities Dice2": "+2",
+        "Ability 2": "Plain Ability",
+        "Attack 1": "Strike",
+        "roll": "3",
+        "dx": "1",
+        "end": "0",
+        "Attack 2": "Plain Strike",
+        "roll_2": "2",
+        "dx_2": "1",
+        "end_2": "0",
+        "Defense": "2",
+        "Health": "40",
+        "Endurance": "40"
+      }
+    },
+    {
+      "pages": [2],
+      "sub": [],
+      "fields": {
+        "Background": "Edge Wrapped Emphasis: Lines in Full\n+1 Ability *Starred* (a *detail* with **bold** in it)\n\nEdge Wrapped Emphasis: Attacks\nStrike: hits very hard, twice\nPlain Strike: hits plainly"
+      }
+    }
+  ]
+]

@@ -84,6 +84,14 @@ ada:stdin  stdin       @(Karis|Options|edge-multi-document)   -U ~
 ada:stdin  stdin-errors  @(bad-yaml|Broken)
 ada:file   o-file      @(Karis|Fragment)   -G
 
+# ---- Emphasis inside the italic wrappers (Ova_Fmt.Markup.In_Italic) ----
+# reST and h-m-m are in errors and errors-m, below.
+ada    wrapped-M   edge-wrapped-emphasis   -M
+ada    wrapped-i   edge-wrapped-emphasis   -i
+ada    wrapped-g-e edge-wrapped-emphasis   -g -e
+ada    wrapped-H   edge-wrapped-emphasis   -H
+ada    wrapped-G   edge-wrapped-emphasis   -G
+
 # ---- Errors and edge cases ----
 ada    errors      @(bad-*|edge-*|Broken)
 ada    errors-m    @(bad-*|edge-*|Broken)   -m

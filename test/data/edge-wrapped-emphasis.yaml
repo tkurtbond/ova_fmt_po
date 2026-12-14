@@ -1,0 +1,36 @@
+# Emphasis inside the formats' italic wrappers (Ova_Fmt.Markup.In_Italic):
+# a tagline, a summary, an attack's description and -i's abilities are
+# set in italic, so the emphasis in them is reversed: *x* roman, **x**
+# bold italic (bold in reST), ***x*** bold, the wrapper closed and
+# opened again around each span, between words only ("*Grace*'s" is a
+# roman word). A span opening and ending the text, escapes, asterisks
+# that aren't emphasis, and a field with none, which is wrapped as it
+# always was.
+---
+- name: Edge Wrapped Emphasis
+  tagline: "*Patient Grace* is my engine"
+  summary: >-
+    Engineer of the train *Patient Grace* for years, the *Grace*'s
+    **only** driver, ***ever***, at 5 * 3 miles an \*hour\*, which
+    is *slow*
+  abilities:
+    - name: Ability *Starred*
+      level: 1
+      detail: a *detail* with **bold** in it
+    - name: Plain Ability
+      level: 2
+  combat:
+    defense: 2
+    health: 40
+    endurance: 40
+    attacks:
+      - name: Strike
+        roll: 3
+        dx: 1
+        endurance: 0
+        description: hits *very* hard, **twice**
+      - name: Plain Strike
+        roll: 2
+        dx: 1
+        endurance: 0
+        description: hits plainly

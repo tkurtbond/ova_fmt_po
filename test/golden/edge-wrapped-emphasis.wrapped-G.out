@@ -1,0 +1,67 @@
+Edge Wrapped Emphasis
+=====================
+
+"Patient Grace *is my engine"*
+
+*Engineer of the train* Patient Grace *for years, the* Grace's **only** *driver,* **ever,** *at 5 \* 3 miles an \*hour\*, which is* slow
+
+.. raw:: ms
+
+   .br
+   .mso hdtbl.tmac
+   .ne 12
+   .TBL cols=2 border=.5p bc=black csp=2p cpd=2p width='15% 85%'
+   .CPTN val=b Abilities
+   .TR
+   .TH Level
+   .TH Name
+   .TR
+   .TD hal=r +1
+   .TD
+   Ability *Starred* (a *detail* with **bold** in it)
+   .TR
+   .TD hal=r +2
+   .TD
+   Plain Ability
+   .ETB
+   .ne 20
+   .TBL cols=4 border=.5p bc=black csp=2p cpd=2p width='25% 25% 25% 25%'
+   .CPTN val=b "Attacks & Combat Stats (EDGE WRAPPED EMPHASIS)"
+   .TR
+   .TH Name
+   .TH Roll
+   .TH DX
+   .TH End
+   .TR
+   .TD
+   \fBStrike\fP
+   .TD hal=c 3
+   .TD hal=c
+   1
+   .TD hal=c 0
+   .TR
+   .TD colspan=4
+   \fIhits *very* hard, **twice**\fP
+   .TR
+   .TD
+   \fBPlain Strike\fP
+   .TD hal=c 2
+   .TD hal=c
+   1
+   .TD hal=c 0
+   .TR
+   .TD colspan=4
+   \fIhits plainly\fP
+   .TR
+   .TH Defense
+   .TH Health
+   .TH Endurance
+   .TH TV
+   .TR
+   .TD hal=c
+   \fB2\fP
+   .TD hal=c \fB40\fP
+   .TD hal=c \fB40\fP
+   .TD hal=c \fB—\fP
+   .ETB
+

@@ -134,6 +134,39 @@ else
   echo "FAIL - 300 copies of Karis"; failed=$((failed + 1))
 fi
 
+# The emphasis inside the italic wrappers (Ova_Fmt.Markup.In_Italic), as
+# the readers read it: edge-wrapped-emphasis's output, made HTML, holds
+# WANT, and no asterisk but those that are text ("5 * 3 miles an
+# *hour*").  Skipped without the reader.
+# read_check LABEL FLAGS WANT READER...
+read_check() {
+  local label=$1 flags=$2 want=$3; shift 3
+  if ! command -v "$1" >/dev/null 2>&1; then echo "skip - $label: no $1"; return; fi
+  "$prog" $flags "$data/edge-wrapped-emphasis.yaml" 2>&1 | "$@" 2>&1 \
+    | sed '/<style/,/<\/style>/d' | tr -s ' \n' '  ' >"$tmp/read"
+  local rest; rest=$(sed 's/5 \* 3 miles an \*hour\*//g' "$tmp/read")
+  if [[ $rest == *"*"* ]]; then
+    echo "FAIL - $label: an asterisk left"; grep -o '.\{30\}\*.\{30\}' <<<"$rest" | sed 's/^/    /'
+    failed=$((failed + 1))
+  elif ! grep -qF -- "$want" "$tmp/read"; then
+    echo "FAIL - $label: no \"$want\""; sed 's/^/    /' "$tmp/read"; failed=$((failed + 1))
+  else
+    echo "ok   - $label"
+  fi
+}
+read_check "-M's wrapped emphasis in pandoc's Markdown" -M \
+  "<em>Engineer of the train</em> Patient Grace <em>for years, the</em> Grace’s <strong><em>only</em></strong>" \
+  pandoc -f markdown -t html --wrap=none
+read_check "-M's wrapped emphasis in CommonMark" -M \
+  "<em>hits</em> very <em>hard,</em> <em><strong>twice</strong></em>" \
+  pandoc -f commonmark -t html --wrap=none
+read_check "-i's wrapped emphasis in pandoc's Markdown" -i \
+  "<em>Ability</em> Starred <em>+1 (a</em> detail <em>with</em> <strong><em>bold</em></strong>" \
+  pandoc -f markdown -t html --wrap=none
+read_check "reST's wrapped emphasis in docutils" "" \
+  "<em>Engineer of the train</em> Patient Grace <em>for years, the</em> Grace's <strong>only</strong>" \
+  rst2html
+
 if [ $failed -eq 0 ]; then
   echo "All checks passed."
 else

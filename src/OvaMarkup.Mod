@@ -31,6 +31,9 @@ CONST
 
   LF = 0AX;
 
+  (* A word's face inside InItalic's italic wrapper. *)
+  Roman = 0; Ital = 1; Bld = 2; BldIta = 3;
+
 TYPE
   Rope = Ropes.Rope;
   MarkArray* = POINTER TO ARRAY OF INTEGER;
@@ -166,5 +169,96 @@ BEGIN
   ELSE RETURN Ropes.FromString("***")
   END
 END Marker;
+
+(* Whether t[k] is an emphasis's marker. *)
+PROCEDURE IsMarker(VAR t: ARRAY OF CHAR; m: MarkArray; k: INTEGER): BOOLEAN;
+BEGIN RETURN (m[k] = Hidden) & (t[k] = "*")
+END IsMarker;
+
+(* Whether t[k] is an asterisk that is text, not already escaped. *)
+PROCEDURE IsBare(VAR t: ARRAY OF CHAR; m: MarkArray; k: INTEGER): BOOLEAN;
+BEGIN RETURN (m[k] # Hidden) & (t[k] = "*") & ~((k > 0) & (m[k - 1] = Hidden))
+END IsBare;
+
+(* t[a .. b] put at u[k], without its markers and with its bare
+   asterisks escaped. *)
+PROCEDURE PutBody(VAR t: ARRAY OF CHAR; m: MarkArray; a, b: INTEGER; VAR u: ARRAY OF CHAR; VAR k: INTEGER);
+  VAR x: INTEGER;
+BEGIN
+  FOR x := a TO b DO
+    IF IsBare(t, m, x) THEN u[k] := "\"; INC(k) END;
+    IF ~IsMarker(t, m, x) THEN u[k] := t[x]; INC(k) END
+  END
+END PutBody;
+
+(* The marker of face f put at u[k]: none for roman, and "**" for bold
+   italic without hasBoldItalic. *)
+PROCEDURE PutOpener(f: INTEGER; hasBoldItalic: BOOLEAN; VAR u: ARRAY OF CHAR; VAR k: INTEGER);
+  VAR c: INTEGER;
+BEGIN
+  IF f = Roman THEN c := 0 ELSIF f = Ital THEN c := 1
+  ELSIF (f = BldIta) & hasBoldItalic THEN c := 3 ELSE c := 2
+  END;
+  WHILE c > 0 DO u[k] := "*"; INC(k); DEC(c) END
+END PutOpener;
+
+(* The face of the word t[a .. b]: its first emphasis's, reversed, or
+   italic. *)
+PROCEDURE WordFace(m: MarkArray; a, b: INTEGER): INTEGER;
+  VAR x: INTEGER;
+BEGIN
+  FOR x := a TO b DO
+    IF m[x] = Italic THEN RETURN Roman
+    ELSIF m[x] = Bold THEN RETURN BldIta
+    ELSIF m[x] = BoldItalic THEN RETURN Bld
+    END
+  END;
+  RETURN Ital
+END WordFace;
+
+(* The Ada In_Italic: r wrapped in *italic*, for OvaCommon.Italic, with
+   r's own emphasis reversed, as type sets emphasis inside italic: *x*
+   roman, **x** bold italic ("**", bold, without hasBoldItalic, for
+   reST, which has none), ***x*** bold.  Neither markup nests, so the
+   wrapper is closed before each span and opened again after it, and
+   only between words, since a marker needs a blank or the end on its
+   outer side: a word with any emphasis is set wholly in its reversed
+   face.  Escapes are kept, and an asterisk that is text is escaped,
+   since pandoc's own Markdown closes an italic at the "* " of "5 * 3".
+   Text with no emphasis and no asterisk is wrapped as it always was.
+   Decided by the user (2026-12-13). *)
+PROCEDURE InItalic*(r: Rope; hasBoldItalic: BOOLEAN): Rope;
+  VAR t, u, blanks: OvaText.String; m: MarkArray;
+    n, i, j, k, x, nb, f, cur: INTEGER; open, marked: BOOLEAN;
+BEGIN
+  t := OvaText.Chars(r); n := SHORT(LEN(t^)) - 1;
+  m := Marks(t^, n);
+  (* Each byte escaped, and each word's two runs of markers. *)
+  NEW(u, 8 * n + 8); NEW(blanks, n + 1); k := 0;
+  marked := FALSE;
+  FOR i := 0 TO n - 1 DO IF IsMarker(t^, m, i) THEN marked := TRUE END END;
+  IF ~marked THEN
+    u[0] := "*"; k := 1; PutBody(t^, m, 0, n - 1, u^, k); u[k] := "*"; INC(k)
+  ELSE
+    open := FALSE; cur := Ital; nb := 0; i := 0;
+    WHILE i < n DO
+      IF IsBlank(t[i]) THEN blanks[nb] := t[i]; INC(nb); INC(i)
+      ELSE
+        j := i;
+        WHILE (j < n - 1) & ~IsBlank(t[j + 1]) DO INC(j) END;
+        f := WordFace(m, i, j);
+        IF open & (f # cur) THEN PutOpener(cur, hasBoldItalic, u^, k); open := FALSE END;
+        FOR x := 0 TO nb - 1 DO u[k] := blanks[x]; INC(k) END;
+        nb := 0;
+        IF ~open THEN PutOpener(f, hasBoldItalic, u^, k); open := TRUE; cur := f END;
+        PutBody(t^, m, i, j, u^, k);
+        i := j + 1
+      END
+    END;
+    IF open THEN PutOpener(cur, hasBoldItalic, u^, k) END;
+    FOR i := 0 TO nb - 1 DO u[k] := blanks[i]; INC(k) END
+  END;
+  RETURN Ropes.FromSubchars(u^, 0, k)
+END InItalic;
 
 END OvaMarkup.
