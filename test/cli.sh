@@ -33,7 +33,7 @@ check() {
 
 f=$data/Karis.yaml
 
-check "-h shows the usage and exits 1, as the Ada version does" 1 '^  -p, --hmm-plain$' -h
+check "-h shows the usage and exits 1, as the Ada version does" 1 '^-p, --hmm-plain( |$)' -h
 check "--help after a file still exits 1" 1 '^ova_fmt \[options\] \[files\.\.\.\]$' "$f" --help
 "$prog" -h </dev/null >"$tmp/out" 2>"$tmp/err"
 if [ -s "$tmp/out" ] && [ ! -s "$tmp/err" ]; then
@@ -52,7 +52,7 @@ check "-L that isn't a number exits 2" 2 'Invalid integer value for option -L, -
 check "-L -1 exits 2" 2 'Value out of range for option -L, --hmm-depth' -m -L -1 "$f"
 check "--hmm-depth=3 indents by three more tabs" 0 $'^\t\t\t\tKaris' -m --hmm-depth=3 "$f"
 check "the last format option wins" 0 '^# Karis' -m -H -M "$f"
-check "-h lists -i, --inline" 1 '^  -i, --inline$' -h
+check "-h lists -i, --inline" 1 '^-i, --inline( |$)' -h
 check "-i leads with the name in bold" 0 '^\*\*Karis\.\*\* A bounty hunter' -i "$f"
 check "-i gives the NPC type after the name" 0 '^\*\*Shadowman\*\* \([A-Z][a-z]+\)\. ' -i "$data/Shadowman.yaml"
 
