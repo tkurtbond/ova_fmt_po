@@ -297,6 +297,20 @@ if redrawn R-edge-sheet-emphasis "$data/edge-sheet-emphasis.yaml"; then
   done
 fi
 
+# An ability's and a weakness's detail (the Ada PLAN.md, section 9
+# item 15): markup, its emphasis reversed in the row's italic, its
+# markers gone, a span wrapping onto the next line; the name's kept.
+if redrawn R-edge-wrapped-emphasis "$data/edge-wrapped-emphasis.yaml"; then
+  t=$(text "$tmp/R-edge-wrapped-emphasis.pdf")
+  for s in "*Magpie's*" "*Constance*" "*Saint" "Agathe's*" "*detail*" "**bold**" "**train**"; do
+    expect_not "R-edge-wrapped-emphasis: no \"$s\"" "$t" "$s"
+  done
+  for s in "Poor (The Magpie's loans)" "Guardian (The Magpie's crew)" "Agathe's designer" \
+           "Ability *Starred* (a detail with" "(a detail with bold in it): The Constance is a train."; do
+    expect "R-edge-wrapped-emphasis: \"$s\"" "$t" "$s"
+  done
+fi
+
 # ---- The installed ova_sheet.sh and fonts (the Ada PLAN.md, §9 item 13) ----
 #
 # make install and install-fonts into a scratch PREFIX; the installed

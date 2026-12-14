@@ -2,13 +2,20 @@
   [
     {
       "pages": [1, 2],
-      "sub": [],
+      "sub": ["Ability 4"],
       "fields": {
         "Character Name": "Edge Wrapped Emphasis",
         "Abilities Dice1": "+1",
-        "Ability 1": "Ability *Starred* (a *detail* with **bold** in it)",
+        "Ability 1": "Ability *Starred* (a detail with bold in it)",
         "Abilities Dice2": "+2",
         "Ability 2": "Plain Ability",
+        "Abilities Dice3": "+1",
+        "Ability 3": "Transformation (Into the Constance)",
+        "Ability 4": "    +1 Guardian (The Magpie's crew)",
+        "Weakness Dice 1": "+1",
+        "Weakness 1": "Poor (The Magpie's loans)",
+        "Weakness Dice 2": "+2",
+        "Weakness 2": "Secret (Testified against the Saint Agathe's designer at the long inquiry)",
         "Attack 1": "Strike",
         "roll": "3",
         "dx": "1",
@@ -26,7 +33,7 @@
       "pages": [2],
       "sub": [],
       "fields": {
-        "Background": "Edge Wrapped Emphasis: Lines in Full\n+1 Ability *Starred* (a *detail* with **bold** in it)\n\nEdge Wrapped Emphasis: Attacks\nStrike: hits very hard, twice\nPlain Strike: hits plainly"
+        "Background": "Edge Wrapped Emphasis: Lines in Full\n+2 Secret (Testified against the Saint Agathe's designer at the long inquiry)\n\nEdge Wrapped Emphasis: Ability Notes\nAbility *Starred* (a detail with bold in it): The Constance is a train.\n\nEdge Wrapped Emphasis: Attacks\nStrike: hits very hard, twice\nPlain Strike: hits plainly"
       }
     }
   ]

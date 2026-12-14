@@ -63,7 +63,9 @@ TYPE
      "Barrier [Perks: ...; 5 Endurance]"; plain and mods are its two
      parts, for -S's faked small caps: plain without the bracket
      ("Barrier"), mods what is inside it ("Perks: ...; 5 Endurance"),
-     NIL if there is none.  note is the item's note: as "Barrier: note
+     NIL if there is none; text and plain are markup (OvaMarkup), an
+     item's detail prose and the rest escaped as Literal, and mods is
+     plain.  note is the item's note: as "Barrier: note
      text", for the format to place off the row, since the rulebook
      doesn't print it there. *)
   Row* = POINTER TO RowDesc;
@@ -145,19 +147,31 @@ PROCEDURE NewRow(kind: INTEGER; level, plain, bracket: Rope; hasNote: BOOLEAN; n
   VAR r: Row;
 BEGIN
   NEW(r); r.kind := kind; r.level := level;
-  r.text := Ropes.Cat(plain, bracket); r.plain := plain; r.mods := NIL;
+  r.text := Ropes.Cat(plain, OvaMarkup.Literal(bracket)); r.plain := plain; r.mods := NIL;
   IF Ropes.Length(bracket) > 0 THEN r.mods := Ropes.Substring(bracket, 2, Ropes.Length(bracket) - 3) END;
   r.hasNote := hasNote; r.note := note;
   RETURN r
 END NewRow;
 
-(* "Name (detail): note", or NIL without a note: markup (OvaMarkup),
-   after its name and detail, which aren't, and are escaped. *)
+(* "Name (detail)" as markup (OvaMarkup): the detail is prose, as the
+   YAML writes "The *Magpie's* loans", and the name, which other
+   formats set in their own markup's bold or caption, is escaped as
+   Literal. Asked for 2026-12-13 (ova_fmt's PLAN.md, section 9 item
+   15). *)
+PROCEDURE NameDetail(name: Rope; hasDetail: BOOLEAN; detail: Rope): Rope;
+  VAR r: Rope;
+BEGIN
+  r := OvaMarkup.Literal(name);
+  IF hasDetail THEN r := Ropes.Cat(r, Ropes.Enclose(detail, " (", ")")) END;
+  RETURN r
+END NameDetail;
+
+(* "Name (detail): note", or NIL without a note: markup. *)
 PROCEDURE NoteOf(s: OvaEntities.SubItem): Rope;
   VAR r: Rope;
 BEGIN
   IF ~s.hasNote THEN RETURN NIL END;
-  r := OvaMarkup.Literal(OvaCommon.NameDetail(s.name, s.hasDetail, s.detail)); OvaText.Add(r, ": ");
+  r := NameDetail(s.name, s.hasDetail, s.detail); OvaText.Add(r, ": ");
   RETURN Ropes.Cat(r, s.note)
 END NoteOf;
 
@@ -166,7 +180,7 @@ END NoteOf;
 PROCEDURE SubItemRow(s: OvaEntities.SubItem; kind: INTEGER): Row;
   VAR plain: Rope;
 BEGIN
-  plain := Ropes.Cat(OvaCommon.NameDetail(s.name, s.hasDetail, s.detail), OvaCommon.HalfTVText(s));
+  plain := Ropes.Cat(NameDetail(s.name, s.hasDetail, s.detail), OvaMarkup.Literal(OvaCommon.HalfTVText(s)));
   RETURN NewRow(kind, OvaCommon.SignedImg(s.level), plain, OvaCommon.FormatModifiersBracket(s, TRUE),
     s.hasNote, NoteOf(s))
 END SubItemRow;
@@ -184,7 +198,7 @@ PROCEDURE AbilityBlock(a: OvaEntities.Ability): Block;
   VAR b: Block; name, text: Rope; i: INTEGER;
 BEGIN
   NEW(b); Clear(b.rows);
-  name := OvaCommon.NameDetail(a.name, a.hasDetail, a.detail);
+  name := NameDetail(a.name, a.hasDetail, a.detail);
   Append(b.rows, SubItemRow(a, Item));
   FOR i := 0 TO a.subAbilities.n - 1 DO
     Append(b.rows, SubItemRow(a.subAbilities.items[i](OvaEntities.SubItem), Sub))
@@ -194,7 +208,7 @@ BEGIN
   END;
   FOR i := 0 TO a.spells.n - 1 DO
     Append(b.rows, NewRow(Spell, NIL,
-      OvaCommon.FormatShortSpellLine(a.spells.items[i](OvaEntities.Spell), TRUE), NIL, FALSE, NIL))
+      OvaMarkup.Literal(OvaCommon.FormatShortSpellLine(a.spells.items[i](OvaEntities.Spell), TRUE)), NIL, FALSE, NIL))
   END;
   text := name; OvaText.Add(text, " (continued)");
   b.continued := NewRow(Item, NIL, text, NIL, FALSE, NIL);
@@ -377,7 +391,7 @@ BEGIN
   FOR i := 0 TO e.weaknesses.n - 1 DO
     w := e.weaknesses.items[i](OvaEntities.Weakness);
     Append(weaknesses, Single(NewRow(Item, OvaCommon.SignedImg(w.level),
-      OvaCommon.NameDetail(w.name, w.hasDetail, w.detail), NIL, FALSE, NIL)))
+      NameDetail(w.name, w.hasDetail, w.detail), NIL, FALSE, NIL)))
   END;
   AddCopies(pages, e.name, e.name, e.hasPlayer, e.player, abilities, weaknesses, e.combat,
     OvaCommon.NpcTypeText(e), lines, oneColumn);

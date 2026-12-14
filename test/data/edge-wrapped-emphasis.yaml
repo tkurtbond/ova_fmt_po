@@ -5,7 +5,12 @@
 # opened again around each span, between words only ("*Grace*'s" is a
 # roman word). A span opening and ending the text, escapes, asterisks
 # that aren't emphasis, and a field with none, which is wrapped as it
-# always was.
+# always was. -S sets the abilities' and weaknesses' rows in italic,
+# so it reverses a detail's emphasis too: a weakness's, one long
+# enough to wrap on its row, a Transformation's granted Ability's, and
+# a note after a detail with emphasis. (Not a Transformation's
+# detail: reST sets it in a bold header, where its emphasis can't
+# nest.)
 ---
 - name: Edge Wrapped Emphasis
   tagline: "*Patient Grace* is my engine"
@@ -17,8 +22,23 @@
     - name: Ability *Starred*
       level: 1
       detail: a *detail* with **bold** in it
+      note: The *Constance* is a **train**.
     - name: Plain Ability
       level: 2
+    - name: Transformation
+      level: 1
+      detail: Into the Constance
+      abilities:
+        - name: Guardian
+          level: 1
+          detail: The *Magpie's* crew
+  weaknesses:
+    - name: Poor
+      level: 1
+      detail: The *Magpie's* loans
+    - name: Secret
+      level: 2
+      detail: Testified against the *Saint Agathe's* designer at the long inquiry
   combat:
     defense: 2
     health: 40

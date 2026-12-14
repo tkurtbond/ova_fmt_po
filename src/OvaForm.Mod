@@ -333,14 +333,20 @@ END AddLine;
 
 (* ---- Page 1 ---- *)
 
+(* A row's text without its emphasis's markers (OvaSheetMap's text is
+   markup). *)
+PROCEDURE TextOf(r: OvaSheetMap.Row): Rope;
+BEGIN RETURN OvaMarkup.Strip(r.text)
+END TextOf;
+
 (* The text of a row's name field: a built-under row is indented. *)
 PROCEDURE RowText(r: OvaSheetMap.Row): Rope;
   VAR t: Rope;
 BEGIN
   CASE r.kind OF
-    OvaSheetMap.Item: t := r.text
-  | OvaSheetMap.Sub: t := Str("    "); t := Ropes.Cat(t, r.level); t := Ropes.AppendChar(t, " "); t := Ropes.Cat(t, r.text)
-  | OvaSheetMap.Spell: t := Str("    "); t := Ropes.Cat(t, r.text)
+    OvaSheetMap.Item: t := TextOf(r)
+  | OvaSheetMap.Sub: t := Str("    "); t := Ropes.Cat(t, r.level); t := Ropes.AppendChar(t, " "); t := Ropes.Cat(t, TextOf(r))
+  | OvaSheetMap.Spell: t := Str("    "); t := Ropes.Cat(t, TextOf(r))
   END;
   RETURN t
 END RowText;
@@ -357,7 +363,7 @@ PROCEDURE RowInFull(r: OvaSheetMap.Row): Rope;
   VAR t: Rope;
 BEGIN
   IF (r.kind = OvaSheetMap.Item) & (Ropes.Length(r.level) > 0) THEN
-    t := Ropes.AppendChar(r.level, " "); RETURN Ropes.Cat(t, r.text)
+    t := Ropes.AppendChar(r.level, " "); RETURN Ropes.Cat(t, TextOf(r))
   END;
   RETURN TrimLeading(RowText(r))
 END RowInFull;

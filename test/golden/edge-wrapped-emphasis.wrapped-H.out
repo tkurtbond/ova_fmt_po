@@ -10,8 +10,24 @@ Edge Wrapped Emphasis
    <table>
    <caption>Abilities</caption>
    <tr><th>Name</th><th>Level</th><th>Detail</th><th>Perks/Flaws/Endurance</th></tr>
-   <tr><td>Ability *Starred*</td><td>+1</td><td>a *detail* with **bold** in it</td><td></td></tr>
+   <tr><td>Ability *Starred*</td><td>+1</td><td>a *detail* with **bold** in it</td><td> (The *Constance* is a **train**.)</td></tr>
    <tr><td>Plain Ability</td><td>+2</td><td></td><td></td></tr>
+   <tr><td>Transformation</td><td>+1</td><td>Into the Constance</td><td></td>
+     <td>
+       <table>
+       <caption>Transformation — Grants (Abilities)</caption>
+       <tr><th>Name</th><th>Level</th><th>Detail</th><th>Perks/Flaws/Endurance</th></tr>
+       <tr><td>Guardian</td><td>+1</td><td>The *Magpie's* crew</td><td></td></tr>
+       </table>
+     </td>
+   </tr>
+   </table>
+
+   <table>
+   <caption>Weaknesses</caption>
+   <tr><th>Name</th><th>Level</th><th>Detail</th></tr>
+   <tr><td>Poor</td><td>+1</td><td>The *Magpie's* loans</td></tr>
+   <tr><td>Secret</td><td>+2</td><td>Testified against the *Saint Agathe's* designer at the long inquiry</td></tr>
    </table>
 
    <table>

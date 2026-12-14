@@ -294,6 +294,32 @@ PROCEDURE Marked(r: Rope; l: Look): Styled;
 BEGIN s := Plain(r, l); m := Mark(s); RETURN s
 END Marked;
 
+(* Emphasis e's face in text that is in italic already (a row on page
+   1), reversed as the other formats reverse it in their italic
+   (OvaMarkup.InItalic): *x* roman, **x** bold italic, ***x*** bold. *)
+PROCEDURE FaceInItalic(e: INTEGER): INTEGER;
+BEGIN
+  IF e = OvaMarkup.Italic THEN RETURN OvaSheetWidths.Regular
+  ELSIF e = OvaMarkup.Bold THEN RETURN OvaSheetWidths.BoldItalic
+  ELSE RETURN OvaSheetWidths.Bold
+  END
+END FaceInItalic;
+
+(* Appends r, which is markup, in l, its emphasis in FaceInItalic's
+   faces and its markers hidden (the Ada Add_Marked with In_Italic). *)
+PROCEDURE AddMarkedInItalic(s: Styled; r: Rope; l: Look);
+  VAR p: Styled; m: OvaMarkup.MarkArray; i: INTEGER; k: Look;
+BEGIN
+  p := Plain(r, l); m := OvaMarkup.Marks(p.t^, p.n);
+  FOR i := 0 TO p.n - 1 DO
+    k := p.looks[i];
+    IF m[i] = OvaMarkup.Hidden THEN k.hidden := TRUE
+    ELSIF m[i] # OvaMarkup.Plain THEN k.face := FaceInItalic(m[i])
+    END;
+    AddChar(s, p.t[i], k)
+  END
+END AddMarkedInItalic;
+
 (* The width of s's bytes first .. last, in ten-thousandths of a point,
    up to MaxWidth: a run of one look at a time, the hidden ones taking
    no room. *)
@@ -483,7 +509,8 @@ END Indent;
 
 (* A row's text: an Item's name in italic, a Sub's level and name and a
    Spell in light italic, smaller; the bracket's perks, flaws and
-   Endurance in faked small caps. *)
+   Endurance in faked small caps.  plain is markup, its emphasis (a
+   detail's) reversed in the italic. *)
 PROCEDURE RowText(r: OvaSheetMap.Row): Styled;
   VAR base, caps: Look; s: Styled;
 BEGIN
@@ -492,7 +519,7 @@ BEGIN
   END;
   s := NewStyled();
   IF r.kind = OvaSheetMap.Sub THEN AddRope(s, r.level, base, FALSE); AddStr(s, " ", base) END;
-  AddRope(s, r.plain, base, FALSE);
+  AddMarkedInItalic(s, r.plain, base);
   IF Ropes.Length(r.mods) > 0 THEN
     AddStr(s, " [", base); AddRope(s, r.mods, caps, TRUE); AddStr(s, "]", base)
   END;

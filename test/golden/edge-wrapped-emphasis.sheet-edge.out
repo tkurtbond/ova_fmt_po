@@ -58,13 +58,27 @@
 .L 116.70 39.47
 \f[NSR]\s[8]+1
 .L 116.70 59.20
-\f[NSI]\s[8]Ability *Starred* (a *detail* with
-.L 129.70 65.20
-\f[NSI]\s[8]**bold** in it)
-.L 142.70 39.47
+\f[NSI]\s[8]Ability *Starred* (a \f[NSR]\s[8]detail\f[NSI]\s[8] with \f[NSBI]\s[8]bold\f[NSI]\s[8] in it)
+.L 129.70 39.47
 \f[NSR]\s[8]+2
-.L 142.70 59.20
+.L 129.70 59.20
 \f[NSI]\s[8]Plain Ability
+.L 142.70 39.47
+\f[NSR]\s[8]+1
+.L 142.70 59.20
+\f[NSI]\s[8]Transformation (Into the Constance)
+.L 155.70 67.20
+\f[NSLI]\s[6.5]+1 Guardian (The \f[NSR]\s[6.5]Magpie's\f[NSLI]\s[6.5] crew)
+.L 116.70 220.57
+\f[NSR]\s[8]+1
+.L 116.70 240.30
+\f[NSI]\s[8]Poor (The \f[NSR]\s[8]Magpie's\f[NSI]\s[8] loans)
+.L 129.70 220.57
+\f[NSR]\s[8]+2
+.L 129.70 240.30
+\f[NSI]\s[8]Secret (Testified against the \f[NSR]\s[8]Saint
+.L 142.70 246.30
+\f[NSR]\s[8]Agathe's\f[NSI]\s[8] designer at the long inquiry)
 .L 382.63 145.30
 \m[ovared]\f[NSB]\s[8]Strike\m[default]
 .L 405.04 295.11
@@ -89,6 +103,10 @@
 \f[NSCSB]\s[18]40
 .SP p2
 .CP
+.SH
+\&Edge Wrapped Emphasis: Ability Notes
+.PP
+\&Ability *Starred* (a \f[NSI]detail\f[NSR] with \f[NSB]bold\f[NSR] in it): The \f[NSI]Constance\f[NSR] is a \f[NSB]train\f[NSR].
 .SH
 \&Edge Wrapped Emphasis: Attacks
 .PP

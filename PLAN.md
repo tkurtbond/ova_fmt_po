@@ -1222,7 +1222,8 @@ Like `ova_form.sh`, it is written in the Ada repo and copied here.
   checks and skips the rest. Without the faces (all of them, `NSXCB`
   too) it builds them with `sheet_fonts.sh` if fontforge is there. Its work goes in a
   `mktemp -d` under `TMPDIR`, removed on exit. 177 checks (213 since
-  the emphasis's, 215 since the install's, 2026-12-13):
+  the emphasis's, 215 since the install's, 228 since the details',
+  2026-12-13):
   - The install (2026-12-13; "Installing the sheet's fonts"): `make
     install install-fonts` into a scratch `PREFIX`; the installed
     `ova_sheet.sh`, with neither `-F` nor `OVA_SHEET_FONTS`, typesets
@@ -1264,6 +1265,14 @@ Like `ova_form.sh`, it is written in the Ada repo and copied here.
     a planted bug: `Troff` writing hidden bytes (11 checks failed),
     `MarkedTroff` writing them (11), bold italic set in Bold (1), and
     `FitBlock` not giving each part of a cut span its markers (4).
+  - `-S -R`'s ability and weakness details (2026-12-13; "Emphasis in
+    `-S`'s ability and weakness details"): `edge-wrapped-emphasis`
+    builds; no marker is left in a detail or a note (`*Magpie's*`,
+    `*Saint`, `Agathe's*`, `**bold**`, ...); the details' text is
+    whole (`Poor (The Magpie's loans)`, `Agathe's designer` after the
+    row's line break), the note's prefix too, and the name keeps its
+    asterisks (`Ability *Starred*`). Proved by planting the old row
+    text (10 checks failed) and the old note prefix (3).
   - `-S -R -C` (2026-11-12), also with no sheet: Acacia, Miho, Karis,
     `edge-sheet-overflow`, `edge-sheet-one-column` and
     `edge-null-name` pass the page, sheet-page and every-line checks
@@ -1600,6 +1609,40 @@ then ported; 2026-12-13.
   (`rst2html`), skipping a reader that isn't installed, and checks the
   HTML for the expected spans and no asterisk but the text's. All four
   fail with the old wrapper.
+- **No difference from the Ada version.**
+
+## Emphasis in `-S`'s ability and weakness details [done]
+
+`-S` set an ability's or weakness's row, "Poor (The *Magpie's*
+loans)", as plain text, asterisks and all. Asked for by the
+OVA-Oneshots session for the user, 2026-12-13; names stay literal.
+Built in the Ada version first (its `PLAN.md`, §9 item 15), then
+ported.
+
+- **`OvaSheetMap`**'s rows are markup now: its own `NameDetail` gives
+  the name escaped (`OvaMarkup.Literal`) and the detail as it is; the
+  half-TV text, a spell's line and the bracket are escaped. A row's
+  note takes the same "Name (detail): ".
+- **`OvaSheet.RowText`** appends the row's text with
+  `AddMarkedInItalic`: the row is in italic, so its emphasis is
+  reversed, as `OvaMarkup.InItalic` reverses it in the other formats
+  (`*x*` in NSR, `**x**` in NSBI, `***x***` in NSB). A span cut at the
+  row's line break keeps its face on the next line.
+- **`OvaForm`** strips the row's markers (`TextOf`), as it does the
+  prose's.
+- **Not changed:** reST sets a Transformation's name and detail in a
+  bold header, where emphasis can't nest, so a Transformation's
+  detail with emphasis shows its asterisks there; the fixture keeps
+  that detail plain.
+- **Tests**: `edge-wrapped-emphasis.yaml` gains two weaknesses with
+  emphasis in their details (one wrapping on its row), a
+  Transformation granting an Ability with one, and a note after a
+  detail with emphasis; `make golden` changed only its files. The
+  port matched the Ada binary on every fixture in `-S`, `-S -R`,
+  `-S -R -C` and `-X`. `test/sheet.sh` reads its `-S -R` PDF back:
+  no marker left in a detail, the details' and the note's text whole,
+  the name's asterisks kept. Proved by planting the old row text (10
+  checks fail) and the old note prefix (3 fail).
 - **No difference from the Ada version.**
 
 ## Open questions
